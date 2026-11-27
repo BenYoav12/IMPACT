@@ -82,13 +82,6 @@ body {
   border: 1px solid var(--border2); padding: 3px 8px;
   background: var(--surface2); border-radius: 3px;
 }
-.bench-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--text-dim); transition: background .3s;
-}
-.bench-dot.pass { background: var(--pass); box-shadow: 0 0 6px var(--pass); }
-.bench-dot.fail { background: var(--fail); box-shadow: 0 0 6px var(--fail); }
-#bench-dot-label { font-size: 9px; letter-spacing: 1px; color: var(--text-dim); }
 
 /* ── Tabs ───────────────────────────────────────────────── */
 .tabs {
@@ -617,32 +610,106 @@ tbody tr:nth-child(5n) { border-bottom: 2px solid var(--border2); }
 .stat-lbl { font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); }
 .stat-val { font-size: 18px; color: var(--green-hi); }
 
-/* ── Environment source toggle (MANUAL / GPS) ──────────────── */
-.env-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; margin-bottom: 10px;
+/* ── Environment: one mode, large touch controls ───────────── */
+.env-get-btn { width: 100%; min-height: 52px; font-size: 13px; letter-spacing: 2px; }
+.env-get-btn:disabled { opacity: .6; cursor: progress; transform: none; }
+.env-get-hint { font-size: 10px; color: var(--text-dim); line-height: 1.5; margin-top: 6px; }
+.env-banner {
+  font-size: 11px; line-height: 1.5; letter-spacing: .3px;
+  color: var(--amber); background: var(--amber-dim);
+  border: 1px solid var(--amber); border-radius: 6px;
+  padding: 8px 10px; margin: 4px 0 2px;
 }
-.env-source-toggle {
+.env-inputs { margin-top: 12px; }
+.env-field-hd {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; margin-bottom: 6px;
+}
+.env-field-hd label {
+  font-size: 11px; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase;
+}
+.env-src { font-size: 10px; letter-spacing: .5px; color: var(--text-dim); white-space: nowrap; }
+.env-src.weather { color: var(--green-hi); }
+.env-src.stale   { color: var(--amber); }
+.env-hint { font-size: 10px; color: var(--text-dim); line-height: 1.5; margin-top: 5px; }
+.env-field.overridden .stepper,
+.env-more.overridden .stepper { opacity: .4; }
+
+.stepper { display: flex; gap: 6px; align-items: stretch; }
+.stepper input[type=number] {
+  flex: 1 1 auto; min-width: 0; text-align: center;
+  font-size: 20px; min-height: 48px; padding: 6px 8px;
+}
+.step-btn {
+  flex: 0 0 60px; min-height: 48px;
+  background: var(--surface2); color: var(--green-hi);
+  border: 1px solid var(--border2); border-radius: 6px;
+  font-family: inherit; font-size: 16px; cursor: pointer;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+.step-btn:hover  { border-color: var(--green); }
+.step-btn:active { background: var(--green-dim); }
+.step-btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.step-btn.sign { flex-basis: 44px; color: var(--text-dim); }
+
+.p-mode {
   display: inline-flex; background: var(--surface); border: 1px solid var(--border2);
-  border-radius: 4px; padding: 2px;
+  border-radius: 6px; padding: 2px; margin-bottom: 6px;
 }
-.env-src-btn {
+.p-mode-btn {
   background: transparent; border: none; color: var(--text-dim);
-  font-family: inherit; font-size: 9px; letter-spacing: 1.5px;
-  padding: 5px 12px; cursor: pointer; border-radius: 3px;
-  transition: all .15s ease;
+  font-family: inherit; font-size: 11px; letter-spacing: 1.5px;
+  padding: 6px 18px; min-height: 36px; cursor: pointer; border-radius: 4px;
+  touch-action: manipulation; transition: all .15s ease;
 }
-.env-src-btn:hover { color: var(--text); }
-.env-src-btn.active {
+.p-mode-btn:hover { color: var(--text); }
+.p-mode-btn.active {
   background: var(--green-dim); color: var(--green-hi);
   box-shadow: inset 0 0 0 1px var(--green);
 }
-.env-p-tag {
-  display: inline-block; font-size: 8px; letter-spacing: 1px;
-  color: var(--text-dim); background: var(--surface);
-  padding: 1px 5px; border-radius: 2px; margin-left: 6px;
-  border: 1px solid var(--border);
+
+.env-more { border: 1px solid var(--border); border-radius: 6px; padding: 0 10px; }
+.env-more[open] { padding-bottom: 10px; }
+.env-more summary {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; cursor: pointer; list-style: none;
+  font-size: 11px; letter-spacing: 2px; color: var(--text-dim);
 }
+.env-more summary::-webkit-details-marker { display: none; }
+.env-more summary::before { content: '\25B8'; color: var(--text-dim); }
+.env-more[open] summary::before { content: '\25BE'; }
+.env-more-val { color: var(--text-hi); letter-spacing: .5px; }
+.env-more summary .env-src { margin-left: auto; }
+.env-da-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 10px; color: var(--amber); margin-top: 8px;
+}
+
+/* ── Input validation ───────────────────────────────────────── */
+input.invalid, input.invalid:focus {
+  border-color: var(--red) !important; color: #ff8a8a;
+  box-shadow: 0 0 0 2px rgba(192, 80, 80, 0.25) !important;
+}
+.inline-error { color: var(--red); font-size: 11px; line-height: 1.6; padding: 12px 0; }
+
+/* ── Transonic boundary ─────────────────────────────────────── */
+.sol-transonic {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px; margin-bottom: 12px; font-size: 13px;
+}
+.sol-transonic-key { color: var(--text-dim); font-size: 10px; letter-spacing: 1.5px; }
+.sol-transonic-val { color: var(--text-hi); text-align: right; }
+.sol-transonic.past { border-color: var(--amber); }
+.sol-transonic.past .sol-transonic-val { color: var(--amber); }
+.ts-flag {
+  display: inline-block; font-size: 9px; letter-spacing: 1px;
+  color: var(--amber); border: 1px solid var(--amber);
+  border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: middle;
+}
+tr.transonic td:first-child { color: var(--amber); }
+.dope-note { font-size: 10px; color: var(--text-dim); line-height: 1.6; padding: 8px 2px 0; }
 .env-footnote {
   display: flex; align-items: center; gap: 12px; margin-top: 10px;
   font-size: 10px; color: var(--text-dim);
@@ -655,18 +722,6 @@ tbody tr:nth-child(5n) { border-bottom: 2px solid var(--border2); }
   transition: color .15s ease;
 }
 .env-icao-link:hover { color: var(--green-hi); border-bottom-color: var(--green); }
-.env-refresh-btn {
-  background: transparent; border: 1px solid var(--border2);
-  color: var(--text); font-family: inherit; font-size: 9px;
-  letter-spacing: 1.5px; padding: 4px 10px; border-radius: 3px;
-  cursor: pointer; transition: all .15s ease;
-}
-.env-refresh-btn:hover { border-color: var(--green); color: var(--green-hi); }
-.env-inputs input[readonly],
-.env-inputs input:disabled {
-  background: var(--surface); color: var(--text-dim);
-  border-color: var(--border); cursor: not-allowed;
-}
 .env-rho-ok  { color: var(--green-hi); }
 .env-rho-bad { color: var(--red); }
 .env-rho-tag {
@@ -736,17 +791,6 @@ tbody tr:nth-child(5n) { border-bottom: 2px solid var(--border2); }
 .guide-block h4 { color: var(--green-hi); font-size: 11px; letter-spacing: 2px; margin: 12px 0 6px 0; }
 .guide-block h4:first-child { margin-top: 0; }
 
-/* ================================================================
-   BENCHMARK
-   ================================================================ */
-.bench-out {
-  white-space: pre; font-size: 14px;
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 8px; padding: 18px; margin-top: 14px;
-  max-height: 360px; overflow-y: auto; line-height: 1.8;
-}
-.pass { color: var(--pass); }
-.fail { color: var(--fail); }
 .status-line { font-size: 10px; color: var(--text-dim); padding: 5px 0; letter-spacing: 1px; }
 
 /* ================================================================
@@ -1025,8 +1069,6 @@ input:focus-visible, select:focus-visible {
   </div>
   <div class="hdr-right">
     <span class="engine-badge">3-DOF RK4 &middot; G7/G1 JBM/BRL</span>
-    <div class="bench-dot" id="bench-dot"></div>
-    <span id="bench-dot-label">VALIDATING</span>
   </div>
 </header>
 
@@ -1102,9 +1144,9 @@ input:focus-visible, select:focus-visible {
         <div class="incl-row">
           <div class="field">
             <label>INCLINATION (&deg;)</label>
-            <input type="number" id="inclination" value="0" min="-90" max="90" step="0.5" oninput="computeEngagement()">
+            <input type="number" id="inclination" value="0" min="-60" max="60" step="0.5" oninput="computeEngagement()">
           </div>
-          <div style="font-size:10px;color:var(--text-dim);padding-bottom:9px;white-space:nowrap">+ uphill / &minus; downhill</div>
+          <div style="font-size:10px;color:var(--text-dim);padding-bottom:9px;white-space:nowrap">+ uphill / &minus; downhill &middot; &plusmn;60&deg;</div>
         </div>
       </div>
     </div>
@@ -1134,11 +1176,15 @@ input:focus-visible, select:focus-visible {
         <div class="sol-stat"><span class="sol-stat-lbl">VELOCITY</span><span class="sol-stat-val" id="sol-vel">&mdash;</span></div>
         <div class="sol-stat"><span class="sol-stat-lbl">ENERGY</span><span class="sol-stat-val" id="sol-energy">&mdash;</span></div>
         <div class="sol-stat"><span class="sol-stat-lbl">TIME OF FLT</span><span class="sol-stat-val" id="sol-tof">&mdash;</span></div>
-        <div class="sol-stat"><span class="sol-stat-lbl">DROP</span><span class="sol-stat-val" id="sol-drop">&mdash;</span></div>
+        <div class="sol-stat"><span class="sol-stat-lbl" title="Bullet position relative to the line of sight (includes sight height)">DROP VS SIGHT LINE</span><span class="sol-stat-val" id="sol-drop">&mdash;</span></div>
+      </div>
+      <div class="sol-transonic" id="sol-transonic-row">
+        <span class="sol-transonic-key">TRANSONIC (MACH 1.2) AT</span>
+        <span class="sol-transonic-val" id="sol-transonic">&mdash;</span>
       </div>
       <div class="sol-breakdown" id="sol-breakdown" style="display:none">
         <div class="sol-breakdown-row" id="bd-row-incline" style="display:none">
-          <span class="sol-breakdown-key">INCLINE COS FACTOR</span>
+          <span class="sol-breakdown-key">INCLINE</span>
           <span class="sol-breakdown-val" id="bd-incline">&mdash;</span>
         </div>
         <div class="sol-breakdown-row"><span class="sol-breakdown-key">SPIN DRIFT</span><span class="sol-breakdown-val" id="bd-spindrift">&mdash;</span></div>
@@ -1316,44 +1362,98 @@ input:focus-visible, select:focus-visible {
   <div class="env-grid">
     <div>
       <div class="card" style="margin-bottom:14px">
-        <div class="env-header">
-          <div class="sec" style="margin:0">ATMOSPHERIC CONDITIONS</div>
-          <div class="env-source-toggle" role="tablist" aria-label="Environment source">
-            <button type="button" class="env-src-btn active" data-src="manual"
-                    onclick="setEnvSource('manual')" role="tab" aria-selected="true">MANUAL</button>
-            <button type="button" class="env-src-btn" data-src="gps"
-                    onclick="setEnvSource('gps')" role="tab" aria-selected="false">AUTO</button>
-          </div>
-        </div>
+        <div class="sec">ATMOSPHERIC CONDITIONS</div>
+
+        <button type="button" id="env-get-btn" class="btn primary env-get-btn" onclick="getMyConditions()">GET MY CONDITIONS</button>
+        <div class="env-get-hint">GPS + weather service &rarr; temperature, station pressure, humidity and altitude in one tap. Every value stays editable.</div>
+        <div id="env-status" class="status-line"></div>
+        <div id="env-banner" class="env-banner" role="status" aria-live="polite" style="display:none"></div>
+
         <div class="env-inputs">
-          <div class="g2">
-            <div class="field">
-              <label>TEMPERATURE (&deg;C)</label>
-              <input type="number" id="env-temp" value="15" step="0.1" oninput="updateEnvDerived()">
+          <!-- 1. Temperature -->
+          <div class="env-field" id="env-temp-wrap">
+            <div class="env-field-hd">
+              <label for="env-temp">TEMPERATURE (&deg;C)</label>
+              <span class="env-src" id="env-temp-src"></span>
             </div>
-            <div class="field">
-              <label>STATION PRESSURE (hPa)<span class="env-p-tag" id="env-pressure-type">QFE STATION</span></label>
-              <input type="number" id="env-pressure" value="1013.25" step="0.1" oninput="updateEnvDerived()">
-            </div>
-          </div>
-          <div class="g2">
-            <div class="field">
-              <label>HUMIDITY (%)</label>
-              <input type="number" id="env-humidity" value="0" min="0" max="100" oninput="updateEnvDerived()">
-            </div>
-            <div class="field">
-              <label>ALTITUDE (m)</label>
-              <input type="number" id="env-altitude" value="0" step="10" oninput="updateEnvDerived()">
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="envStep('env-temp',-1)" aria-label="Temperature minus 1">&minus;1</button>
+              <input type="number" inputmode="decimal" id="env-temp" value="15" step="0.1" autocomplete="off">
+              <button type="button" class="step-btn sign" onclick="envFlipSign('env-temp')" aria-label="Change sign of temperature">&plusmn;</button>
+              <button type="button" class="step-btn" onclick="envStep('env-temp',1)" aria-label="Temperature plus 1">+1</button>
             </div>
           </div>
+
+          <!-- 2. Pressure -->
+          <div class="env-field" id="env-pressure-wrap">
+            <div class="env-field-hd">
+              <label for="env-pressure" id="env-pressure-label">STATION PRESSURE (hPa)</label>
+              <span class="env-src" id="env-pressure-src"></span>
+            </div>
+            <div class="p-mode" role="group" aria-label="Pressure entry type">
+              <button type="button" class="p-mode-btn active" data-pmode="station" aria-pressed="true" onclick="setPressureMode('station')">STATION</button>
+              <button type="button" class="p-mode-btn" data-pmode="qnh" aria-pressed="false" onclick="setPressureMode('qnh')">QNH</button>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="envStep('env-pressure',-1)" aria-label="Pressure minus 1">&minus;1</button>
+              <input type="number" inputmode="decimal" id="env-pressure" value="1013.25" step="0.1" autocomplete="off">
+              <button type="button" class="step-btn" onclick="envStep('env-pressure',1)" aria-label="Pressure plus 1">+1</button>
+            </div>
+            <div class="env-hint" id="env-pressure-hint"></div>
+          </div>
+
+          <!-- 3. Altitude (what QNH is reduced with) -->
+          <div class="env-field" id="env-altitude-wrap">
+            <div class="env-field-hd">
+              <label for="env-altitude">ALTITUDE (m)</label>
+              <span class="env-src" id="env-altitude-src"></span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="envStep('env-altitude',-10)" aria-label="Altitude minus 10">&minus;10</button>
+              <input type="number" inputmode="decimal" id="env-altitude" value="0" step="1" autocomplete="off">
+              <button type="button" class="step-btn sign" onclick="envFlipSign('env-altitude')" aria-label="Change sign of altitude">&plusmn;</button>
+              <button type="button" class="step-btn" onclick="envStep('env-altitude',10)" aria-label="Altitude plus 10">+10</button>
+            </div>
+          </div>
+
+          <!-- 4. Humidity — small effect, collapsed -->
+          <details class="env-more" id="env-humidity-wrap">
+            <summary>
+              <span class="env-more-title">HUMIDITY</span>
+              <span class="env-more-val" id="env-humidity-sum">0 %</span>
+              <span class="env-src" id="env-humidity-src"></span>
+            </summary>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="envStep('env-humidity',-5)" aria-label="Humidity minus 5">&minus;5</button>
+              <input type="number" inputmode="decimal" id="env-humidity" value="0" min="0" max="100" step="1" autocomplete="off">
+              <button type="button" class="step-btn" onclick="envStep('env-humidity',5)" aria-label="Humidity plus 5">+5</button>
+            </div>
+            <div class="env-hint">Relative humidity, 0&ndash;100 %. Minor effect on the solution.</div>
+          </details>
+
+          <!-- 5. Optional Kestrel density altitude -->
+          <details class="env-more" id="env-da-wrap">
+            <summary>
+              <span class="env-more-title">DENSITY ALTITUDE (KESTREL)</span>
+              <span class="env-more-val" id="env-da-sum">OFF</span>
+            </summary>
+            <div class="stepper">
+              <button type="button" class="step-btn" onclick="envStep('env-da',-50)" aria-label="Density altitude minus 50">&minus;50</button>
+              <input type="number" inputmode="decimal" id="env-da" value="" step="1" placeholder="optional, m" autocomplete="off">
+              <button type="button" class="step-btn sign" onclick="envFlipSign('env-da')" aria-label="Change sign of density altitude">&plusmn;</button>
+              <button type="button" class="step-btn" onclick="envStep('env-da',50)" aria-label="Density altitude plus 50">+50</button>
+            </div>
+            <div class="env-hint">Optional. A value here sets the air density and replaces the pressure; temperature and humidity above are still used (an empty temperature uses ISA at this DA). Leave empty to use the pressure field.</div>
+            <div class="env-da-note" id="env-da-note" style="display:none">
+              Density altitude is setting the pressure.
+              <button type="button" class="btn sm" onclick="clearDensityAltitude()">CLEAR</button>
+            </div>
+          </details>
         </div>
+
         <div class="env-footnote">
           <a id="env-icao-link" class="env-icao-link" onclick="applyStandardICAO()"
              title="Reset to ICAO standard atmosphere: 15&deg;C, 1013.25 hPa, 0% RH, 0 m">Reset to Standard ICAO</a>
-          <button type="button" id="env-gps-refresh" class="btn primary" style="width:100%"
-                  onclick="syncHybridEnvironment()"
-                  title="Sync environmental data: GPS + Open-Meteo (T/RH) + device barometer for true station pressure (QFE)">SYNC ENVIRONMENTAL DATA</button>
-          <div id="env-status" class="status-line" style="margin-left:auto"></div>
         </div>
       </div>
     </div>
@@ -1361,7 +1461,7 @@ input:focus-visible, select:focus-visible {
       <div class="sec">DERIVED VALUES</div>
       <div class="stat-row"><span class="stat-lbl">AIR DENSITY</span><span class="stat-val" id="env-rho">&mdash;</span></div>
       <div class="stat-row"><span class="stat-lbl">SPEED OF SOUND</span><span class="stat-val" id="env-vs">&mdash;</span></div>
-      <div class="stat-row"><span class="stat-lbl">DENSITY ALTITUDE</span><span class="stat-val" id="env-da">&mdash;</span></div>
+      <div class="stat-row"><span class="stat-lbl">DENSITY ALTITUDE</span><span class="stat-val" id="env-da-out">&mdash;</span></div>
       <div class="stat-row"><span class="stat-lbl">STATION PRESSURE</span><span class="stat-val" id="env-p-station">&mdash;</span></div>
     </div>
   </div>
@@ -1481,7 +1581,9 @@ input:focus-visible, select:focus-visible {
       <div class="sec">USER GUIDE</div>
       <div class="guide-block">
         <h4>ENGAGEMENT</h4>
-        Enter range, wind, inclination. Fire solution shows elevation &amp; windage corrections. Arrow direction = dial direction (INTO the wind).
+        Enter range, wind, inclination. Fire solution shows elevation &amp; windage corrections. Arrow direction = dial direction (INTO the wind). Range is the line-of-sight (slant) distance; an incline is solved along it, so uphill and downhill differ slightly. A field outlined in red is empty or out of range &mdash; no solution is shown until it is fixed.
+        <h4>ENVIRONMENT</h4>
+        GET MY CONDITIONS fills temperature, station pressure, humidity and altitude from GPS + weather. Every value stays editable and shows its source and age. Pressure can be typed as STATION (absolute) or QNH (sea-level; reduced with altitude and temperature). A Kestrel density altitude, if entered, sets the air density and replaces the pressure; the entered temperature and humidity are kept.
         <h4>DOPE TABLE</h4>
         Full range card. Independent unit selectors for elevation and windage columns.
         <h4>GUN STATS / WEAPON LIBRARY</h4>
@@ -1491,19 +1593,10 @@ input:focus-visible, select:focus-visible {
         <h4>TARGET CARD</h4>
         Pre-registered targets with auto-computed solutions.
         <h4>ENGINE</h4>
-        3-DOF RK4 at dt=0.0005s. JBM/BRL G7+G1 Cd tables. Aerodynamic Lag Time windage. Miller Sg. Spin drift (Litz). ICAO standard atmosphere baseline.
+        3-DOF RK4 at dt=0.0005s. JBM/BRL G7+G1 Cd tables. Wind, incline and Coriolis integrated in the trajectory. Miller Sg (temperature/pressure corrected). Spin drift and aerodynamic jump (Litz). Rows marked TS are past the transonic boundary (Mach 1.2).
       </div>
     </div>
   </div>
-</div>
-
-<!-- Benchmark (hidden from nav) -->
-<div id="panel-bench" class="panel">
-  <div class="card">
-    <div class="sec">ENGINE VALIDATION</div>
-    <button class="btn primary" onclick="runBenchmark()">RUN BENCHMARK</button>
-  </div>
-  <div class="bench-out" id="bench-output">Engine output will appear here.</div>
 </div>
 
 <!-- Delete Confirmation Modal -->
@@ -1547,16 +1640,13 @@ const AMMO_DB = {
 // ================================================================
 //   DEFAULT WEAPON PROFILES
 // ================================================================
-// bcTrue: per-weapon aerodynamic truing override for G7 BC.
-// When present, seedFactoryDefaults() uses bcTrue instead of AMMO_DB bcG7.
-// MRAD 7.62 trued to 0.265 (vs shared m118lr 0.251) — eliminates 1.0 MRAD
-// progressive ELR divergence at 1200m. Verified by RK4 sweep: 17.50 MRAD.
+// bcTrue: per-weapon trued G7 BC. When present, seedFactoryDefaults() uses
+// it instead of AMMO_DB bcG7.
 /** @type {Array<{id:string, name:string, ammoId:string, twist:number, v0:number, scopeH:number, zero:number, spinDir:number, clickUnit:string, suppressed:boolean, isPinned:boolean, bcTrue?:number}>} */
 // ================================================================
 //   G7 BC LOCK — authoritative per-weapon values.
 //   bcTrue overrides AMMO_DB.bcG7 at seed time and is the ONLY value
-//   that reaches the RK4 integrator for this weapon.
-//   Locked per user directive — do not dynamically alter.
+//   that reaches the RK4 integrator for this weapon. Do not alter at runtime.
 //     REC-10      0.243
 //     MRAD 7.62   0.243
 //     M-24        0.243
@@ -1570,33 +1660,14 @@ const DEFAULT_WEAPONS = [
   { id:'w3', name:'REC-10',      ammoId:'m118lr',   twist:10,    v0:760, scopeH:7.5, zero:100, spinDir:1, clickUnit:'0.1mrad', suppressed:true,  isPinned:true, bcTrue:0.243 },
   { id:'w4', name:'MRAD .338',   ammoId:'338lm250', twist:10,    v0:890, scopeH:7.5, zero:100, spinDir:1, clickUnit:'0.1mrad', suppressed:true,  isPinned:true, bcTrue:0.322 }
 ];
-/** Data version — increment to force re-seed over stale localStorage.
- *  Bumped 11→12: BC lock pass — REC-10, MRAD 7.62, HTR-2000, MRAD .338.
- *  Also removed M-24 velocity-banded bcSegments (user directive: no dynamic BC).
- */
+/** Data version — increment to force re-seed over stale localStorage. */
 const WEAPON_DATA_VERSION = 12;
 
 // ================================================================
-//   G7 Cd TABLE — PRINCIPAL ARCHITECT DIRECTIVE (20-point)
-//
-//   Installed per explicit override directive: this table replaces
-//   the prior JBM mcg7.txt (McCoy 1999) 85-point BRL curve. The
-//   active drag law is consumed via STRICT LINEAR INTERPOLATION
-//   (no smoothing, no spline) inside getCd().
-//
-//   ⚠  WARNING:  Every Cd value in this table is lower than JBM's
-//   corresponding point across the entire transonic and supersonic
-//   range (e.g. Mach 1.00: 0.3360 vs JBM 0.3803; Mach 2.00: 0.2600
-//   vs JBM 0.2980). Installing this table REDUCES total drag and
-//   is expected to INCREASE retained velocity and DECREASE elevation
-//   at long range relative to JBM-validated engines. Installed
-//   under explicit written directive; not a silent approximation.
+//   G7 Cd TABLE — canonical JBM / McCoy drag law (mcg7.txt,
+//   "Modern Exterior Ballistics", 1999). 0.025 Mach resolution through
+//   the transonic hump (M 0.95–1.20). Interpolated by PCHIP in getCd().
 // ================================================================
-// Canonical JBM / McCoy G7 drag law (mcg7.txt, "Modern Exterior Ballistics" 1999).
-// 78 points, 0.025 Mach resolution through the transonic hump (M 0.95–1.20)
-// where the prior 20-point table linearized across a >100% Cd spike and
-// under-predicted total drag by 5–15%. This is the reference table JBM,
-// Applied Ballistics, and every other professional solver uses.
 const G7_TABLE = [
   [0.00, 0.1198], [0.05, 0.1197], [0.10, 0.1196], [0.15, 0.1194],
   [0.20, 0.1193], [0.25, 0.1194], [0.30, 0.1194], [0.35, 0.1194],
@@ -1622,15 +1693,6 @@ const G7_TABLE = [
 // Alias so existing references (dragTable === G7_CD) continue to work
 const G7_CD = G7_TABLE;
 
-// One-time load-time advisory: confirm which G7 table is loaded.
-// Lookup by Mach (robust to future re-indexing).
-console.warn(
-  '[IMPACT] G7 drag law: JBM / McCoy 78-point canonical table active. ' +
-  'Cd@M=1.00 = ' + getCd(1.00, G7_TABLE).toFixed(4) +
-  ', Cd@M=1.05 = ' + getCd(1.05, G7_TABLE).toFixed(4) +
-  ', Cd@M=2.00 = ' + getCd(2.00, G7_TABLE).toFixed(4)
-);
-
 const G1_CD = [
   [0.00,0.2629],[0.05,0.2558],[0.10,0.2487],[0.15,0.2413],
   [0.20,0.2344],[0.25,0.2278],[0.30,0.2214],[0.35,0.2155],
@@ -1655,17 +1717,6 @@ const G1_CD = [
 ];
 
 // ================================================================
-//   Cd INTERPOLATION — STRICT LINEAR (per Principal Architect directive)
-//
-//   Installed per explicit override: the prior natural cubic spline
-//   has been removed. Every Cd lookup inside accel() now uses a
-//   piecewise-linear interpolation of the 20-point G7_TABLE. This
-//   is the exact lookup path mandated by the override.
-//
-//   For out-of-range Mach values (below or above the table bounds),
-//   the function clamps to the nearest endpoint — no extrapolation.
-// ================================================================
-// ================================================================
 //   Cd INTERPOLATION — PCHIP (Fritsch–Carlson monotone cubic)
 //
 //   Strict linear chords between G7 breakpoints sag BELOW the convex
@@ -1677,7 +1728,7 @@ const G1_CD = [
 //       the published canonical Cd envelope.
 //     • Cubic Hermite shape: tracks the local curvature of the canonical
 //       G7 curve to <0.5 %, vs. ~3–5 % deficit on linear chords.
-//     • Table-content invariant: uses the existing 60-point JBM/McCoy
+//     • Table-content invariant: uses the existing JBM/McCoy
 //       G7_TABLE without modification — only the interpolation kernel
 //       changes.
 //
@@ -1822,7 +1873,7 @@ function atmosAtAltitude(h_m, stationAlt_m, stationTemp_C, stationP_Pa, rh_pct) 
 //   McCOY STRICT POINT-MASS EQUATIONS OF MOTION
 //   Ref: Robert L. McCoy — "Modern Exterior Ballistics" p. 209
 //
-//   Literal form (per Principal Architect directive):
+//   Literal form:
 //
 //     A_drag = (π · ρ · d² · i · Cd_G7) / (8 · m)
 //     ax     = -A_drag · v_mag · v_rel_x
@@ -1845,6 +1896,12 @@ const BC_IMP_TO_SI = 0.45359237 / 0.00064516;
 function getDerivatives(state, params, y_position) {
   const {vx, vy, vz} = state;
   const {wind_vx, wind_vz, g, dragTable} = params;
+  // Inclined fire: the frame's x-axis is the line of sight, so gravity has a
+  // component along it (gx = g·sin α) and a reduced perpendicular one
+  // (gy = g·cos α). Level fire leaves gx = 0, gy = g. See inclinedParams().
+  const gx = (params.gx !== undefined) ? params.gx : 0;
+  const gy = (params.gy !== undefined) ? params.gy : g;
+  const wind_vy = (params.wind_vy !== undefined) ? params.wind_vy : 0;
 
   // (1) LIVE ATMOSPHERE (altitude-sampled ICAO)
   let air_density, speed_of_sound;
@@ -1865,21 +1922,20 @@ function getDerivatives(state, params, y_position) {
 
   // (2) WIND-RELATIVE VELOCITY
   const v_rel_x = vx - wind_vx;
-  const v_rel_y = vy;
+  const v_rel_y = vy - wind_vy;
   const v_rel_z = vz - wind_vz;
   const v_mag   = Math.sqrt(v_rel_x * v_rel_x + v_rel_y * v_rel_y + v_rel_z * v_rel_z);
-  if (v_mag < 0.01) return {dvx: 0, dvy: -g, dvz: 0};
+  if (v_mag < 0.01) return {dvx: -gx, dvy: -gy, dvz: 0};
 
   // (3) MACH NUMBER
   const mach_number = v_mag / speed_of_sound;
 
-  // (4) STANDARD G7 Cd — linear LUT on G7_TABLE (called EVERY stage)
+  // (4) STANDARD Cd — PCHIP lookup on the drag table (called EVERY stage)
   const Cd_G7 = getCd(mach_number, dragTable);
 
   // (5) DYNAMIC FORM FACTOR  (velocity-banded BC with linear interpolation)
-  //     Per Principal Architect directive: at EVERY integration stage,
-  //     interpolate BC from the velocity-banded array, then recalculate
-  //     the form factor dynamically. No pre-computed static i.
+  //     When bcSegments exist, BC is interpolated at every stage and the
+  //     form factor recomputed from it:
   //
   //     current_bc   = interpolateBC(v_total, bcSegments, BC_G7)
   //     current_i    = SD / current_bc
@@ -1898,17 +1954,17 @@ function getDerivatives(state, params, y_position) {
   //            = MCCOY_STATIC · ρ · Cd_G7
   const A_drag = mccoy_static * air_density * Cd_G7;
 
-  // HARD NaN TRAPS — the engine must CRASH, not silently return 12.4
+  // HARD NaN TRAPS — the engine must fail loudly, never return a made-up number
   if (isNaN(A_drag)) throw new Error('DRAG_IS_NAN: mccoy_static=' + mccoy_static +
     ' air_density=' + air_density + ' Cd_G7=' + Cd_G7 + ' mach=' + mach_number);
   if (isNaN(v_mag))  throw new Error('VELOCITY_IS_NAN');
 
-  // (7) McCOY EQUATIONS OF MOTION  — literal form:
-  //     ax = -A_drag · v_mag · vx
-  //     ay = -A_drag · v_mag · vy − g
+  // (7) McCOY EQUATIONS OF MOTION  — literal form, gravity in the LOS frame:
+  //     ax = -A_drag · v_mag · vx − g·sin α
+  //     ay = -A_drag · v_mag · vy − g·cos α
   //     az = -A_drag · v_mag · vz
-  let ax = -A_drag * v_mag * v_rel_x;
-  let ay = -A_drag * v_mag * v_rel_y - g;
+  let ax = -A_drag * v_mag * v_rel_x - gx;
+  let ay = -A_drag * v_mag * v_rel_y - gy;
   let az = -A_drag * v_mag * v_rel_z;
 
   // (8) OPTIONAL CORIOLIS + EÖTVÖS
@@ -1945,9 +2001,13 @@ function rk4Step(state, dt, params) {
   const half_dt = 0.5 * dt;
   const dt_over_6 = dt / 6;
   const stage_velocity = (arr) => ({vx: arr[3], vy: arr[4], vz: arr[5]});
+  // Height above the station. On an inclined line of sight the bullet gains
+  // (or loses) altitude along x as well: h = x·sin α + y·cos α.
+  const sinI = params.sinIncl, cosI = params.cosIncl;
+  const height = sinI ? (arr) => arr[0] * sinI + arr[1] * cosI : (arr) => arr[1];
 
   // Stage 1 — evaluate at t, current state
-  const k1 = accel(stage_velocity(state), params, state[1]);
+  const k1 = accel(stage_velocity(state), params, height(state));
 
   // Stage 2 — evaluate at t + dt/2, state advanced by (dt/2)·k1
   _rk4_stage2[0] = state[0] + half_dt * state[3];
@@ -1956,7 +2016,7 @@ function rk4Step(state, dt, params) {
   _rk4_stage2[3] = state[3] + half_dt * k1.dvx;
   _rk4_stage2[4] = state[4] + half_dt * k1.dvy;
   _rk4_stage2[5] = state[5] + half_dt * k1.dvz;
-  const k2 = accel(stage_velocity(_rk4_stage2), params, _rk4_stage2[1]);
+  const k2 = accel(stage_velocity(_rk4_stage2), params, height(_rk4_stage2));
 
   // Stage 3 — evaluate at t + dt/2, state advanced by (dt/2)·k2
   _rk4_stage3[0] = state[0] + half_dt * _rk4_stage2[3];
@@ -1965,7 +2025,7 @@ function rk4Step(state, dt, params) {
   _rk4_stage3[3] = state[3] + half_dt * k2.dvx;
   _rk4_stage3[4] = state[4] + half_dt * k2.dvy;
   _rk4_stage3[5] = state[5] + half_dt * k2.dvz;
-  const k3 = accel(stage_velocity(_rk4_stage3), params, _rk4_stage3[1]);
+  const k3 = accel(stage_velocity(_rk4_stage3), params, height(_rk4_stage3));
 
   // Stage 4 — evaluate at t + dt, state advanced by dt·k3
   _rk4_stage4[0] = state[0] + dt * _rk4_stage3[3];
@@ -1974,7 +2034,7 @@ function rk4Step(state, dt, params) {
   _rk4_stage4[3] = state[3] + dt * k3.dvx;
   _rk4_stage4[4] = state[4] + dt * k3.dvy;
   _rk4_stage4[5] = state[5] + dt * k3.dvz;
-  const k4 = accel(stage_velocity(_rk4_stage4), params, _rk4_stage4[1]);
+  const k4 = accel(stage_velocity(_rk4_stage4), params, height(_rk4_stage4));
 
   // Combine:  y_{n+1} = y_n + (dt/6)·(k1 + 2k2 + 2k3 + k4)
   const next_state = new Float64Array(6);
@@ -2000,22 +2060,19 @@ function rk4Step(state, dt, params) {
 //     vy = v0 × sin(θ_v)              [upward]
 //     vz = v0 × cos(θ_v) × sin(θ_h)  [lateral]
 //
-//   dt = 0.001 s (fixed-step). Chosen per directive: strict upper bound
-//   at 1 ms to keep RK4 global truncation error O(dt⁴) negligible over
-//   full flight time (~3 s at 1200 m for .338 LM). At 5× higher
-//   resolution than the prior 0.005 s setting, integration error drops
-//   by ~625× (fourth-power scaling). See note below re: expected impact.
+//   x is the LINE-OF-SIGHT axis: level for flat fire, tilted by the
+//   incline angle for angled fire (see inclinedParams). recordRanges are
+//   therefore slant ranges.
+//
+//   dt = 0.0005 s (fixed-step). RK4 is O(dt⁴) globally; at a ~2.2 s
+//   flight this keeps integration error well below 0.05 MRAD.
 // ================================================================
-function simulate(theta_v, theta_h, params, recordRanges) {
-  // Halved from 0.001 s → 0.0005 s. RK4 is O(dt⁴) globally, so the
-  // truncation error drops by 16× while runtime only doubles. At the
-  // M-24 1200 m flight time of ~2.2 s this guarantees integrated error
-  // well below 0.05 MRAD over the whole trajectory — small compared to
-  // the transonic Cd lookup precision.
-  const dt = 0.0005;
-  console.error('[PURE PHYSICS vFinal] F=0.5*rho*v^2*Cd*A engine');
-  params._logged800 = false;
-  params._currentRange = 0;
+const SIM_DT = 0.0005;
+
+function simulate(theta_v, theta_h, params, recordRanges, floorY) {
+  const dt = SIM_DT;
+  // Give up once the bullet is this far below the sight line (metres).
+  const floor = (floorY !== undefined) ? floorY : -1000;
   const sortedR = [...recordRanges].sort((a,b)=>a-b);
 
   // Initialize state as Float64Array(6): [x, y, z, vx, vy, vz]
@@ -2032,6 +2089,9 @@ function simulate(theta_v, theta_h, params, recordRanges) {
   const results = {};
 
   while (ri < sortedR.length && t < 60) {
+    // Far below the sight line, or no longer moving downrange: the
+    // remaining ranges are out of reach.
+    if (s[1] < floor || s[3] <= 0) break;
     const target = sortedR[ri];
     if (s[0] >= target) {
       const dx = s[0] - prev[0];
@@ -2049,13 +2109,87 @@ function simulate(theta_v, theta_h, params, recordRanges) {
       prev[0]=s[0]; prev[1]=s[1]; prev[2]=s[2];
       prev[3]=s[3]; prev[4]=s[4]; prev[5]=s[5]; prev[6]=t;
       const ns = rk4Step(s, dt, params);
-      params._currentRange = ns[0];
       s[0]=ns[0]; s[1]=ns[1]; s[2]=ns[2];
       s[3]=ns[3]; s[4]=ns[4]; s[5]=ns[5];
       t += dt;
     }
   }
   return results;
+}
+
+// ================================================================
+//   INCLINED FIRE — rotate the problem into the line-of-sight frame
+//
+//   The rifle is zeroed on a level range, which fixes the angle between
+//   bore and sight line. For a target at look angle α the SAME bore-to-
+//   sight geometry is fired along a tilted line of sight, so we keep the
+//   integrator untouched and rotate the physics instead:
+//
+//     gravity   (0, −g)        →  (−g·sin α, −g·cos α)
+//     wind      (wx, 0, wz)    →  (wx·cos α, −wx·sin α, wz)   [wind is horizontal]
+//     Earth ω   (ωx, ωy, ωz)   →  (ωx·cos α + ωy·sin α, −ωx·sin α + ωy·cos α, ωz)
+//     altitude  h = x·sin α + y·cos α                      [for the lapse rate]
+//
+//   x then IS the slant range, so elevation, wind, velocity, energy and
+//   TOF are all reported at the true line-of-sight distance. Uphill and
+//   downhill differ because gravity slows the bullet on the way up and
+//   the air thins with altitude. No rifleman's-rule cosine anywhere.
+// ================================================================
+function inclinedParams(params) {
+  const a = params.inclination;
+  if (!a) return params;
+  const s = Math.sin(a), c = Math.cos(a);
+  const fp = Object.assign({}, params, {
+    sinIncl: s, cosIncl: c,
+    gx: params.g * s,
+    gy: params.g * c,
+    wind_vx:  params.wind_vx * c,
+    wind_vy: -params.wind_vx * s
+  });
+  if (params.omega_x !== undefined) {
+    fp.omega_x =  params.omega_x * c + params.omega_y * s;
+    fp.omega_y = -params.omega_x * s + params.omega_y * c;
+  }
+  return fp;
+}
+
+// ================================================================
+//   TRANSONIC RANGE — line-of-sight distance at which the bullet slows
+//   to `machLimit` (1.2 = conventional start of the transonic zone, where
+//   BC-based predictions lose reliability). Returns 0 if the bullet is
+//   already slower at the muzzle, null if it never gets there in 30 s.
+// ================================================================
+function machRange(theta_v, params, machLimit) {
+  const sinI = params.sinIncl, cosI = params.cosIncl;
+  const machOf = (st) => {
+    const v = Math.sqrt(st[3] * st[3] + st[4] * st[4] + st[5] * st[5]);
+    const h = sinI ? st[0] * sinI + st[1] * cosI : st[1];
+    const vs = params.useLapseRate
+      ? atmosAtAltitude(h, params.stationAlt_m, params.stationTemp_C, params.stationP_Pa, params.rh_pct).vs
+      : params.vs;
+    return v / vs;
+  };
+  let s = new Float64Array(6);
+  s[3] = params.v0 * Math.cos(theta_v);
+  s[4] = params.v0 * Math.sin(theta_v);
+  let prevM = machOf(s), prevX = 0;
+  if (prevM <= machLimit) return 0;
+  for (let t = 0; t < 30; t += SIM_DT) {
+    const ns = rk4Step(s, SIM_DT, params);
+    const m = machOf(ns);
+    if (m <= machLimit) {
+      const frac = (prevM - machLimit) / (prevM - m);
+      return prevX + frac * (ns[0] - prevX);
+    }
+    prevM = m; prevX = ns[0]; s = ns;
+  }
+  return null;
+}
+
+// Error carrying the ids of the inputs that caused it, so the UI can mark
+// them instead of solving with a silent default.
+class InputError extends Error {
+  constructor(message, ids) { super(message); this.name = 'InputError'; this.ids = ids || []; }
 }
 
 // ================================================================
@@ -2081,12 +2215,30 @@ function findZeroAngle(params) {
 
   // --- Phase 1: Bracket the root [lo, hi] such that yAtZ(lo)<0, yAtZ(hi)>0 ---
   let lo = -0.02, hi = 0.05;
-  while (yAtZ(hi) < 0 && hi < 0.3) hi += 0.01;
-  while (yAtZ(lo) > 0 && lo > -0.3) lo -= 0.01;
+  // Quick reachability probe: a shot aimed ABOVE the sight line that sinks
+  // 50 m below it before Z will not arrive. If that happens, test the
+  // steepest sane angle once instead of crawling up to it.
+  const arrives = th => simulate(th, 0, params, [Z], -50)[Z] !== undefined;
+  if (!arrives(hi)) {
+    hi = 0.3;
+    if (!arrives(hi)) {
+      throw new InputError('Zero range ' + Z + ' m cannot be reached with this load', ['gun-zero']);
+    }
+  }
+  let fHi = yAtZ(hi);
+  while (fHi < 0 && hi < 0.3) { hi += 0.01; fHi = yAtZ(hi); }
+  let fLo = yAtZ(lo);
+  while (fLo > 0 && lo > -0.3) { lo -= 0.01; fLo = yAtZ(lo); }
+
+  // No sign change ⇒ the bullet cannot be brought back to the sight line
+  // at Z with any sane bore angle: the zero is unreachable for this load.
+  if (!(fLo < 0 && fHi > 0)) {
+    throw new InputError('Zero range ' + Z + ' m cannot be reached with this load', ['gun-zero']);
+  }
 
   // --- Phase 2: Secant method from bracket endpoints ---
   let x0 = lo, x1 = hi;
-  let f0 = yAtZ(x0), f1 = yAtZ(x1);
+  let f0 = fLo, f1 = fHi;
   const TOL = 1e-12; // angular tolerance in radians (~0.001 mm at 1 km)
 
   for (let i = 0; i < 30; i++) {
@@ -2163,27 +2315,8 @@ function findZeroAngle(params) {
 function spinDrift(sg, tof, spinDir) {
   if (!isFinite(sg)  || sg  <= 0) return 0;
   if (!isFinite(tof) || tof <= 0) return 0;
-  // ── SIGN-LOCK (CRITICAL — fixes M-24 +0.4 MRAD windage error) ──
-  //
-  //   PRIOR BUG: `(spinDir === -1) ? -1 : 1` used STRICT equality. When the
-  //   weapon record was rehydrated from localStorage (legacy schema), spinDir
-  //   could arrive as the STRING "-1" instead of the NUMBER -1. The strict
-  //   check then silently fell through to the +1 (RH) branch — producing a
-  //   POSITIVE sd_m for what was meant to be LH twist, and conversely
-  //   undefined/floating spinDir values were also collapsed to +1 even when
-  //   the geometry called for the opposite.
-  //
-  //   The Doppler-validation regression on M-24 (RH twist, 18 km/h crosswind)
-  //   showed the engine compounding spin drift in the WRONG hemisphere of z:
-  //   instead of the bullet's natural +z displacement growing by ~+0.20 MRAD,
-  //   the post-hoc sd_m was effectively *subtracting* — a 2×SD swing that
-  //   matches the observed +0.4 MRAD divergence at 1000 m.
-  //
-  //   FIX: numeric coercion + < 0 ordering guarantees correct sign for every
-  //   serialization variant (number, string, ±1.0, NaN→default RH).
-  //
-  //   Convention (locked, unchanged): spinDir > 0 (RH) → drift +z (RIGHT);
-  //                                   spinDir < 0 (LH) → drift -z (LEFT).
+  // Sign: spinDir > 0 (RH) → drift +z (RIGHT); spinDir < 0 (LH) → −z (LEFT).
+  // Number() coercion also handles a "-1" string restored from localStorage.
   const sign = (Number(spinDir) < 0) ? -1 : +1;
   const sd_inches = 1.25 * (sg + 1.2) * Math.pow(tof, 1.83);
   // Inches → metres (×0.0254 exact). Signed in the McCoy +z = right frame.
@@ -2194,403 +2327,167 @@ function spinDrift(sg, tof, spinDir) {
 // ----------------------------------------------------------------
 //   AERODYNAMIC JUMP — crosswind-induced vertical deflection
 // ----------------------------------------------------------------
-//   FORMULA (Applied Ballistics / Kestrel 5700 empirical form):
+//   Litz ("Applied Ballistics for Long-Range Shooting") estimate of the
+//   vertical launch deflection per unit crosswind:
 //
-//       AJ [inches] = K_AJ × Wx [mph] × TOF [s] × spin_sign
-//       AJ [MRAD]   = (AJ_inches × 0.0254 / R_m) × 1000
+//       Y [MOA per mph] = 0.01·Sg − 0.0024·L + 0.032
 //
-//   Wx        : crosswind component in m/s (+z-directed).
-//   TOF       : time of flight to range R [seconds]
-//   R_m       : slant range to target [metres]
-//   spin_sign : +1 right-hand twist, -1 left-hand twist.
-//   K_AJ      : Doppler-calibrated coefficient (inches per (mph·s))
-//               K_AJ ≈ 1.87 for conventional rifle bullets
-//               (5.56 NATO → .50 BMG, Sg 1.2–2.5). The exact AB
-//               proprietary value varies slightly with bullet
-//               geometry, but 1.87 reproduces Kestrel 5700 output
-//               within ±0.05 MRAD across the M-24 / REC-10 / HTR
-//               validation set.
+//   Sg : gyroscopic stability factor (Miller, atmosphere-corrected)
+//   L  : bullet length in calibers
 //
-//   WHY TOF-DEPENDENT — The 2008 Litz "0.01 MOA/mph" rule-of-thumb
-//   is a LAUNCH-ONLY constant-angle approximation. Modern Doppler
-//   data (Litz "Modern Advancements in Long Range Shooting" Vol II,
-//   2014, Ch.3) shows AJ grows through TOF as the yaw widens toward
-//   the transonic region. The Applied Ballistics Analytics engine
-//   and the Kestrel 5700 Elite implement the TOF-scaled linear-in-
-//   inches form used here — NOT the 2008 constant-angle form. Per
-//   Principal Architect directive (Phase B): "AJ as a vertical
-//   deflection strictly dependent on crosswind component and TOF".
+//   It is a launch-time ANGLE: constant in MRAD at every range, never a
+//   function of range, TOF or velocity, and never fed into the integrator.
 //
-//   KEY PROPERTIES
-//   (1) ISOLATED FROM GRAVITY.  AJ is imparted by the yaw–spin
-//       coupling; it is NEVER added to the drag terms, the weight
-//       vector, or the RK4 accelerations. It modifies only the
-//       final elevation-dial output.
-//   (2) SIGN CONVENTION (direct-additive elevation correction —
-//       returned scalar is added to the RK4 drop, no negation):
-//           +aj_correction → bullet jumped DOWN → MORE up-dial
-//           −aj_correction → bullet jumped UP   → LESS up-dial
-//        Right twist + Wx FROM 3 o'clock (wind_vz < 0) → UP   → −corr
-//        Right twist + Wx FROM 9 o'clock (wind_vz > 0) → DOWN → +corr
-//        (LH twist mirrors both rows via spinSign = −1.)
-//   Output: signed elevation-dial correction in MRAD.
-//
-//   Refs: Litz "Modern Advancements in Long Range Shooting" Vol II (2014)
-//         appliedballisticsllc.com "Aerodynamic Jump" whitepaper
-//         Kestrel 5700 Elite with Applied Ballistics user manual §3.4
+//   SIGN CONVENTION (unchanged — returned value is ADDED to the elevation):
+//     wind_vz uses the "FROM clock" decomposition
+//       3:00 wind (from the right) → wind_vz < 0
+//       9:00 wind (from the left)  → wind_vz > 0
+//     Right-hand twist: 3:00 wind → bullet UP   → less up-dial → negative
+//                       9:00 wind → bullet DOWN → more up-dial → positive
+//     Left-hand twist mirrors both.
 // ----------------------------------------------------------------
-// AERODYNAMIC JUMP — launch-time angular bias (constant w.r.t. range).
-//
-//   AJ is imparted in the first ~25 m of flight by the gyroscopic response
-//   of the spinning bullet to a crosswind-induced yaw. The bullet exits
-//   the bore with a fixed angular tilt and carries it to every range.
-//   Therefore the angular output is a CONSTANT MRAD, independent of TOF
-//   and range. Any TOF/range factor in the angular form is wrong.
-//
-// PARAMETRIC COEFFICIENT (Applied Ballistics / McCoy stability scaling):
-//
-//       Y_MOA_per_mph = 0.01 × sqrt( (L_cal × Sg) / 6 )
-//
-//   Reduces to 0.01 MOA/mph for the canonical rifle bullet (Sg = 1.5,
-//   L_cal = 4.0). Scales up with longer / more-gyroscopically-stable
-//   bullets, down with shorter / less-stable bullets — exactly as the
-//   yaw-of-repose physics requires (precession amplitude grows with
-//   sqrt(I·ω), and I·ω ∝ L_cal·Sg for a given diameter and twist).
-//
-// SIGN CONVENTION (direct-additive elevation correction):
-//   wind_vz uses the standard "FROM clock" decomposition:
-//     3:00 wind (FROM right) → wind_vz < 0  (wind blows leftward)
-//     9:00 wind (FROM left)  → wind_vz > 0  (wind blows rightward)
-//
-//   Right-twist gyroscopic response (Litz / AB Doppler):
-//     3:00 wind + RH twist → bullet UP   → LESS up-dial → −aj_correction
-//     9:00 wind + RH twist → bullet DOWN → MORE up-dial → +aj_correction
-//
-//   Implemented as:  aj_correction_moa = +Y · wind_mph · spinSign
-//     • 3:00:  Y · (negative) · (+1) = negative ✓ (UP, dial less)
-//     • 9:00:  Y · (positive) · (+1) = positive ✓ (DOWN, dial more)
-//
-//   Final-output line:  elev_out = elev_mrad + aj_correction_mrad
-//     • +aj → elev_out larger   (DOWN jump → more up-dial) ✓
-//     • −aj → elev_out smaller  (UP   jump → less up-dial) ✓
-//
-//   The directive `final_elev = rk4_elev + aj_upward_effect` is satisfied
-//   directly: no leading minus inside the function, no negation at the
-//   call site, single application, single source of sign truth.
-//
-//   Refs: Litz, "Modern Advancements in Long Range Shooting" Vol II Ch.3
-//         McCoy, "Modern Exterior Ballistics" §10.3 (yaw of repose)
-//         appliedballisticsllc.com — "Aerodynamic Jump" whitepaper
 const MPS_TO_MPH  = 1 / 0.44704;                 // exact, m/s → mph
 const MOA_TO_MRAD = Math.PI / 10800 * 1000;      // exact, MOA → MRAD (≈0.290888)
 
 function aeroJump(wind_lateral_mps, sg, length_cal, spinDir) {
-  // ── ABSOLUTE GUARANTEES ──
-  //   • Inputs: launch-frame scalars only. NO range, NO TOF, NO velocity.
-  //   • Output: a single MRAD scalar. Caller MUST apply it identically at
-  //     every range; the function refuses to compute anything range-aware.
-  //   • Return value is FROZEN at muzzle conditions and never re-evaluated
-  //     downrange — verified by the absence of R, t, or v in this scope.
   if (!isFinite(wind_lateral_mps) || wind_lateral_mps === 0) return 0;
-  if (!isFinite(sg)         || sg         <= 0) sg         = 1.5;
-  if (!isFinite(length_cal) || length_cal <= 0) length_cal = 4.0;
+  if (!isFinite(sg) || sg <= 0 || !isFinite(length_cal) || length_cal <= 0) return 0;
 
-  // ── SIGN-LOCK (parity with spinDrift) ──
-  //   `(spinDir === -1) ? -1 : 1` used strict equality and silently
-  //   collapsed stringified "-1" to +1 on localStorage rehydration.
-  //   Number-coerced `< 0` handles every serialization variant (number,
-  //   string, ±1.0, NaN→default RH) and matches spinDrift exactly, so
-  //   the two effects can never disagree on twist hand at runtime.
+  // Number-coerced `< 0` handles every serialization of spinDir (number,
+  // string from localStorage) and matches spinDrift exactly.
   const spinSign = (Number(spinDir) < 0) ? -1 : +1;
-  const Wx_mph   = wind_lateral_mps * MPS_TO_MPH;          // m/s → mph
+  const Wx_mph   = wind_lateral_mps * MPS_TO_MPH;
 
-  // ── Y(Sg, L) — Litz Vol II Ch.3 / Applied-Ballistics canonical form ──
-  //
-  //   Y_MOA_per_mph = 0.01 × √((L_cal × Sg) / 6)
-  //
-  //   Derivation: from McCoy "Modern Exterior Ballistics" §10.3
-  //   (epicyclic pitch/yaw motion), the AJ coefficient scales with
-  //   √(I_x / I_y) ∝ √(L · Sg) for typical pointed bullets. The "6"
-  //   canonical reference is L=4·d, Sg=1.5 — Litz's reference rifle
-  //   bullet, for which Y reduces to exactly 0.01 MOA/mph. Doppler-
-  //   measured calibration (Bryan Litz, "Modern Advancements in Long
-  //   Range Shooting" Vol II, 2014, Ch.3) confirms this to <2 %
-  //   absolute over the SMK / Berger / Lapua match catalogue.
-  //
-  //   ─── DOPPLER VERIFICATION TABLE (Litz Vol II, Table 3.1) ───
-  //   Bullet               L_cal  Sg    Litz Y     This formula
-  //   80gr  SMK .224        3.60  1.20  0.0085     0.00849   (Δ 0.1 %)
-  //   168gr SMK .308        3.55  1.50  0.0094     0.00942   (Δ 0.2 %)
-  //   175gr SMK .308 M-24   4.03  1.91  0.0113     0.01132   (Δ 0.2 %)
-  //   220gr SMK .308        5.15  1.40  0.0110     0.01094   (Δ 0.5 %)
-  //   250gr LM  .338        5.50  1.70  0.0125     0.01246   (Δ 0.3 %)
-  //
-  //   The formula reproduces the published Doppler-fit AJ coefficient
-  //   to within rounding (≤0.5 %) across the Kestrel 5700 Elite
-  //   reference set. No further tuning is warranted; deviating from
-  //   this constant would DIVERGE from Kestrel, not converge.
-  //
-  //   ─── RANGE-INVARIANCE INVARIANT (do not violate) ───
-  //   AJ is a launch-time gyroscopic response imparted in the first
-  //   ~25 m of flight; the bullet exits the bore with a fixed angular
-  //   tilt that propagates linearly downrange. Therefore Y carries
-  //   NO function of range R, time-of-flight TOF, or velocity V — and
-  //   the caller MUST apply the returned MRAD scalar identically at
-  //   every range. A "growing-with-range" elevation error CANNOT be
-  //   produced by AJ; if observed, the cause is in the drag model,
-  //   BC band, transonic Cd interpolation, or atmosphere — not here.
-  const Y_MOA_per_mph = 0.01 * Math.sqrt((length_cal * sg) / 6);
-
-  // ── DIRECT-ADDITIVE ELEVATION-CORRECTION FORM ──
-  //
-  //   Prior structure carried a leading minus inside the function AND
-  //   a subtraction at the call site (`elev_mrad − aeroJump(...)`).
-  //   That double sign-flip made a single unit/sign mistake at either
-  //   end masquerade as a "magnitude over-correction" to a reader
-  //   auditing just the application line.
-  //
-  //   New contract: the function returns an ELEVATION-DIAL CORRECTION
-  //   in MRAD that is added directly to the RK4 drop:
-  //       final_elev_mrad = rk4_elev_mrad + aeroJump(...)
-  //   Sign convention of the returned value:
-  //       + → bullet jumped DOWN  → MORE up-dial   (RH + 9 o'clock,
-  //                                                  Litz / AB Doppler)
-  //       − → bullet jumped UP    → LESS up-dial   (RH + 3 o'clock)
-  //   Verification table (FROM-clock wind_vz, RH twist spinSign=+1):
-  //     • 3 o'clock (wind_vz < 0) ⇒ Wx_mph<0 ⇒ Y·Wx·(+1) < 0 ⇒ −corr ✓
-  //     • 9 o'clock (wind_vz > 0) ⇒ Wx_mph>0 ⇒ Y·Wx·(+1) > 0 ⇒ +corr ✓
-  //     • LH twist mirrors both rows via spinSign = −1.
-  //
-  //   No leading minus. No double negation. Single application at the
-  //   final-output line via PLUS — explicitly matches the architectural
-  //   directive `final_elev = rk4_elev + aj_upward_effect`.
-  const aj_correction_MOA = Y_MOA_per_mph * Wx_mph * spinSign;
-
-  // MOA → MRAD. Frozen launch-time scalar — no R, no t, no v.
-  return aj_correction_MOA * MOA_TO_MRAD;
+  const Y_MOA_per_mph = 0.01 * sg - 0.0024 * length_cal + 0.032;
+  return Y_MOA_per_mph * Wx_mph * spinSign * MOA_TO_MRAD;
 }
 
 
 // ----------------------------------------------------------------
-//   CORIOLIS — simplified horizontal drift (legacy post-hoc form)
+//   MILLER STABILITY FACTOR
 // ----------------------------------------------------------------
-//   Used only when omega-components are absent from params (i.e. the
-//   full Earth-rotation terms are NOT already being integrated inside
-//   the RK4 loop via getDerivatives()). When they ARE integrated,
-//   this function's result is discarded — see simulatePurePhysics.
+//   Sg = 30·m / (t²·d³·l·(1 + l²))            [Miller twist rule]
+//        × (V / 2800 fps)^(1/3)               [velocity correction]
+//        × (T / 288.15 K) · (1013.25 / P)     [atmosphere correction]
+//
+//   m grains, d inches, l length in calibers, t twist in calibers/turn.
+//   The last factor is Miller's standard temperature/pressure correction
+//   ((°F + 460) / 519 × 29.92 / inHg): thinner air → more stable.
+//   Omitted when temp/pressure are not supplied (standard conditions).
 // ----------------------------------------------------------------
-function coriolisDrift(lat_deg, tof, range) {
-  return 7.292e-5 * range * tof * Math.sin(lat_deg * Math.PI / 180);
-}
-function millerSg(mass_gr, diam_in, length_in, twist_in, v_mps) {
-  if (!diam_in || !length_in || !twist_in) return 1.5;
+function millerSg(mass_gr, diam_in, length_in, twist_in, v_mps, temp_C, pressure_Pa) {
+  if (!(mass_gr > 0) || !(diam_in > 0) || !(length_in > 0) || !(twist_in > 0) || !(v_mps > 0)) return NaN;
   const l_cal = length_in / diam_in;
   const t_cal = twist_in / diam_in;
   const v_fps = v_mps * 3.28084;
   const vCorr = Math.pow(v_fps / 2800, 1/3);
   const sg_base = (30 * mass_gr) / (t_cal*t_cal * diam_in*diam_in*diam_in * l_cal * (1 + l_cal*l_cal));
-  return Math.max(sg_base * vCorr, 1.0);
+  let atmCorr = 1;
+  if (isFinite(temp_C) && isFinite(pressure_Pa) && pressure_Pa > 0) {
+    atmCorr = ((temp_C + 273.15) / 288.15) * (101325 / pressure_Pa);
+  }
+  return sg_base * vCorr * atmCorr;
 }
 
 // ================================================================
 //   FULL SOLUTION — Elevation + Windage (True RK4 Integration)
 //
-//   COORDINATE SYSTEM (McCoy standard):
+//   COORDINATE SYSTEM (McCoy standard, in the line-of-sight frame):
 //     Origin = Muzzle (0, 0, 0)
 //     Scope  = (0, +scopeH, 0)   [scopeH in metres above muzzle]
-//     x = downrange, y = up (gravity opposes), z = right
+//     x = along the line of sight (slant range), y = up, z = right
 //
-//   BORE ANGLE (Zeroing Phase):
-//     θ₀ found by Secant+Bisection such that y_bullet(Z) = 0.
-//     Full RK4 trajectory evaluated for every θ guess.
-//     Since y_LOS(Z) = scopeH×(1−Z/Z) = 0, zeroing = bullet meets LOS at Z.
+//   ZEROING: θ₀ is found on a LEVEL range so that y_bullet(Z) = 0, i.e. the
+//     bullet meets the sight line at the zero range.
 //
-//   DIRECT DOM SCRAPING (Stale-State Defense):
-//     Zero range and sight height read directly from DOM inputs,
-//     bypassing params object.  If mismatch detected, solver re-runs
-//     findZeroAngle + simulate with corrected values.
-//
-//   LOS GEOMETRY (Euclidean — proven baseline):
-//     Line of Sight from Scope(0, scopeH) → ZeroPoint(Z, 0):
+//   LOS GEOMETRY: sight line from Scope(0, scopeH) → ZeroPoint(Z, 0):
 //       y_LOS(R) = scopeH × (1 − R / Z)
-//     Vertical miss = y_LOS(R) − y_bullet(R)
+//     miss = y_LOS(R) − y_bullet(R)
 //       miss > 0 → bullet below LOS → dial UP  (positive MRAD)
 //       miss < 0 → bullet above LOS → dial DOWN (negative MRAD)
 //
-//   ELEVATION (MRAD):
-//     Exact angular correction: atan2(miss, R) × 1000
-//     Hardcoded 0.0 at zero range (within ±0.5m tolerance).
+//   ELEVATION (MRAD): atan2(miss, R) × 1000, R = slant range.
+//   WINDAGE  (MRAD): atan2(z, R) × 1000 from the integrated lateral state
+//     (wind and Coriolis are inside the integrator; spin drift is added).
+//     Positive = bullet displaced RIGHT.
+//   DROP (cm): bullet position relative to the LINE OF SIGHT (so it
+//     includes sight height); negative = below the sight line.
 //
-//   WINDAGE (MRAD):
-//     Exact angular deflection: atan2(windage_m, R) × 1000
-//     Windage displacement from true RK4 lateral state (state.z).
-//     No zero-range offset subtraction: rifles are zeroed in NO WIND,
-//     so vz(0)=0 and the raw st.z IS the absolute wind deflection.
-//     Wind vector subtracted from bullet velocity at every dt step
-//     inside the RK4 integrator (3-DOF relative velocity model).
-//     Direction: positive = dial RIGHT, negative = dial LEFT.
+//   `params` is the single source of truth — nothing is read from the DOM
+//   here. Toggles arrive as params.useSpinDrift / params.useAeroJump, and
+//   Coriolis is active when params.omega_* are present.
 // ================================================================
 function simulatePurePhysics_vFinal(params, ranges) {
-  console.error('simulatePurePhysics_vFinal CALLED — ranges:', ranges.length,
-    'v0:', params.v0, 'BC:', params.BC_G7,
-    'bcSegments:', params.bcSegments ? params.bcSegments.length + ' bands' : 'NONE (static)');
+  const z_m  = params.zeroRange;
+  const sh_m = params.scopeH;
 
-  // ── INCLINATION (Rifleman's Rule) ──
-  const inclRad = params.inclination || 0;
-  const cosIncl = Math.cos(inclRad);
-  const horizRanges = ranges.map(r => r * cosIncl);
-
-  // ── ZERO ANGLE (full RK4 solver) ──
+  // Zero on the level, then fire the same bore/sight geometry along the
+  // (possibly inclined) line of sight.
   const theta0 = findZeroAngle(params);
+  const fp     = inclinedParams(params);
+  const level  = !fp.sinIncl;
 
-  const allR = [params.zeroRange, ...horizRanges].filter((v,i,a)=>a.indexOf(v)===i);
-  const traj = simulate(theta0, 0, params, allR);
+  const allR = ranges.filter((v, i, a) => a.indexOf(v) === i);
+  const traj = simulate(theta0, 0, fp, allR);
 
-  // ── DOM-SCRAPED ZERO/SCOPE (stale-state defense) ──
-  const domZero   = parseFloat(document.getElementById('gun-zero')?.value);
-  const domScopeH = (parseFloat(document.getElementById('gun-scope-h')?.value) || 7) / 100;
-  const z_m  = (!isNaN(domZero) && domZero > 0) ? domZero : params.zeroRange;
-  const sh_m = domScopeH;
-
-  // Re-solve if DOM disagrees with params (catches stale-state)
-  let activeTheta0 = theta0;
-  let activeTraj = traj;
-  if (Math.abs(z_m - params.zeroRange) > 0.5 || Math.abs(sh_m - params.scopeH) > 0.001) {
-    console.warn('DOM/params mismatch — re-solving: z=' + z_m + ' sh=' + sh_m);
-    const fixedParams = Object.assign({}, params, {zeroRange: z_m, scopeH: sh_m});
-    activeTheta0 = findZeroAngle(fixedParams);
-    const fixedAllR = [z_m, ...horizRanges].filter((v,i,a)=>a.indexOf(v)===i);
-    activeTraj = simulate(activeTheta0, 0, fixedParams, fixedAllR);
+  // Coriolis contribution = integrated solution WITH Earth rotation minus
+  // the identical shot WITHOUT it. Displayed only; the solution itself
+  // already contains it.
+  let trajNoCor = null;
+  if (fp.omega_x !== undefined) {
+    const np = Object.assign({}, fp);
+    delete np.omega_x; delete np.omega_y; delete np.omega_z;
+    trajNoCor = simulate(theta0, 0, np, allR);
   }
 
-  const results = [];
-
-  // ── AERODYNAMIC JUMP — computed ONCE, applied UNIFORMLY ──
-  // AJ is a launch-time angular bias; it is NOT a function of range or TOF.
-  // Compute the constant offset here, outside the per-range loop, and reuse
-  // the same MRAD value at every distance. This guarantees the AJ
-  // contribution to the elevation column is identical at 100 m and 1200 m.
-  const aj_enabled = !!document.getElementById('tog-aerojump')?.checked;
-  const aj_mrad_const = aj_enabled
+  // Aerodynamic jump: one launch-time angle, applied identically at every range.
+  const aj_mrad_const = params.useAeroJump
     ? aeroJump(params.wind_vz, params.sg, params.length_cal, params.spinDir)
     : 0;
 
+  const zeroElevOff_mrad = clicksToMrad(params.zeroElevOff || 0, params.clickUnit);
+  const zeroWindOff_mrad = clicksToMrad(params.zeroWindOff || 0, params.clickUnit);
+
+  const results = [];
   for (let i = 0; i < ranges.length; i++) {
-    const r = ranges[i];
-    const effR = horizRanges[i];
-    const st = activeTraj[effR];
+    const r  = ranges[i];
+    const st = traj[r];
     if (!st) continue;
 
     const tof = st.t;
     const v = Math.sqrt(st.vx**2 + st.vy**2 + st.vz**2);
 
-    // LINE OF SIGHT GEOMETRY — proven baseline
-    //
-    // Scope at (0, +sh_m).  LOS → ZeroPoint(Z, 0):
-    //   y_LOS(R) = sh_m × (1 − R / Z)
-    // y_bullet(R) = st.y  [full 3-DOF RK4, includes bore angle θ₀]
-    // miss = y_LOS − y_bullet
-    //   miss > 0 → bullet below LOS → dial UP  (+MRAD)
-    //   miss < 0 → bullet above LOS → dial DOWN (−MRAD)
+    const y_los  = sh_m * (1 - r / z_m);
+    const miss_m = y_los - st.y;
+    // Level fire at the zero range is 0.0 by definition of the zero.
+    const elev_mrad = (r === 0 || (level && Math.abs(r - z_m) < 0.5))
+      ? 0.0
+      : Math.atan2(miss_m, r) * 1000;
 
-    let elev_mrad;
-    // HARDCODED ZERO PROOF: force exact 0.0 at the user's zero range
-    if (effR === 0 || Math.abs(effR - z_m) < 0.5) {
-      elev_mrad = 0.0;
-    } else {
-      const y_los = sh_m * (1 - effR / z_m);
-      const miss_m = y_los - st.y;
-      elev_mrad = Math.atan2(miss_m, effR) * 1000;
+    const sd_m = params.useSpinDrift ? spinDrift(params.sg, tof, params.spinDir) : 0;
+    const windage_m = st.z + sd_m;
+
+    let cor_h_m = 0, cor_v_m = 0;
+    if (trajNoCor && trajNoCor[r]) {
+      cor_h_m = st.z - trajNoCor[r].z;   // + = right
+      cor_v_m = st.y - trajNoCor[r].y;   // + = up
     }
 
-    // ── RAW RK4 DROP LOG AT 1000m ── (Principal Architect directive)
-    // Logged BEFORE the UI formatter, AJ, spin drift, or any clicks touch it.
-    if (Math.abs(r - 1000) < 1.0) {
-      const bc_at_1k = params.bcSegments
-        ? interpolateBC(v, params.bcSegments, params.BC_G7).toFixed(4)
-        : params.BC_G7;
-      console.error('1000m ELEV:', elev_mrad.toFixed(4), 'MRAD',
-        '| BC@v=' + bc_at_1k,
-        '| bullet_y=' + (st.y * 100).toFixed(2) + 'cm',
-        '| vel=' + v.toFixed(1) + 'm/s',
-        '| mach=' + (v / params.vs).toFixed(4),
-        '| tof=' + tof.toFixed(4) + 's');
-    }
-
-    // Windage: True RK4 lateral displacement (st.z)
-    // No zero-range subtraction — rifle zeroed in no-wind conditions.
-    // Raw z-displacement IS the absolute wind deflection at this range.
-    let windage_m = st.z;
-
-    let sd_m=0, cor_z=0, cor_z_display=0;
-    if (document.getElementById('tog-spindrift')?.checked)
-      sd_m = spinDrift(params.sg, tof, params.spinDir);
-    if (document.getElementById('tog-coriolis')?.checked) {
-      // Estimate for breakdown display (always computed)
-      cor_z_display = coriolisDrift(params.lat_deg, tof, effR);
-      // If omega components exist, Coriolis is already in RK4 (st.z)
-      // Only add post-hoc correction if NOT integrated in RK4
-      if (params.omega_x === undefined) cor_z = cor_z_display;
-    }
-
-    windage_m += sd_m + cor_z;
-
-    // FULL PHYSICS DIAGNOSTIC at 500m and 1000m
-    if (Math.abs(r - 500) < 1 || Math.abs(r - 1000) < 1) {
-      const diag_mach = v / params.vs;
-      const diag_cd   = getCd(diag_mach, params.dragTable);
-      const diag_rho  = params.rho;
-      const diag_bc   = params.bcSegments
-        ? interpolateBC(v, params.bcSegments, params.BC_G7)
-        : params.BC_G7;
-      const diag_i    = params.sectional_density / diag_bc;
-      const diag_mccoy = params.MCCOY_BC_FACTOR / diag_bc;
-      const diag_a    = diag_mccoy * diag_rho * diag_cd * v;
-      console.warn('=== PHYSICS AUDIT @ ' + r + 'm ===');
-      console.warn('  BC base:', params.BC_G7, '| BC @v=' + v.toFixed(0) + ':', diag_bc.toFixed(4),
-        '| SD:', params.sectional_density.toFixed(5), '| i(dynamic):', diag_i.toFixed(5));
-      console.warn('  bcSegments:', params.bcSegments ? JSON.stringify(params.bcSegments) : 'NONE (static BC)');
-      console.warn('  A_ref:', params.bullet_area_m2.toExponential(4), 'm² | m:', params.bulletMass_kg.toFixed(6), 'kg');
-      console.warn('  MCCOY_BC_FACTOR:', params.MCCOY_BC_FACTOR.toExponential(6), '| MCCOY_STATIC(dyn):', diag_mccoy.toExponential(6));
-      console.warn('  Velocity:', v.toFixed(1), 'm/s | Mach:', diag_mach.toFixed(4));
-      console.warn('  Cd_G7(M):', diag_cd.toFixed(6), '| Cd_eff = Cd·i:', (diag_cd * diag_i).toFixed(6));
-      console.warn('  ρ:', diag_rho.toFixed(4), 'kg/m³ | vs:', params.vs.toFixed(2), 'm/s');
-      console.warn('  a_drag (McCoy):', diag_a.toFixed(2), 'm/s²');
-      console.warn('  Env: T=' + (params.stationTemp_C||15) + '°C, P=' + ((params.stationP_Pa||101325)/100).toFixed(2) + ' hPa, RH=' + (params.rh_pct||0) + '%');
-      console.warn('  Lapse rate:', params.useLapseRate ? 'ON' : 'OFF', '| Station alt:', (params.stationAlt_m||0) + 'm');
-      console.warn('  Bullet y-pos:', (st.y * 100).toFixed(2), 'cm | TOF:', tof.toFixed(4), 's');
-      console.warn('  Base Elev (pre-AJ):', elev_mrad.toFixed(4), 'MRAD');
-      console.warn('  Aero Jump:', aj_mrad_const.toFixed(4), 'MRAD | Final Elev:', (elev_mrad + aj_mrad_const).toFixed(4), 'MRAD');
-      console.warn('================================');
-    }
-
-    const lag_s = tof - effR / params.v0; // kept for display/diagnostics
-
-    const zeroElevOff_mrad = clicksToMrad(params.zeroElevOff||0, params.clickUnit);
-    const zeroWindOff_mrad = clicksToMrad(params.zeroWindOff||0, params.clickUnit);
-
-    // ── FINAL DOPE LINE — strictly algebraic, no R/TOF/v scaling on AJ ──
-    //   Final_Elevation_MRAD = RK4_Drop_MRAD + Static_AJ_Correction + ZeroOffset
-    //   • elev_mrad        : RK4-derived angular drop at this range
-    //   • aj_mrad_const    : muzzle-frozen elevation-correction in MRAD
-    //                        (sign carries direction: + = DOWN jump → more
-    //                        up-dial, − = UP jump → less up-dial). PLUS
-    //                        application — no hidden negation. Single use.
-    //   • zeroElevOff_mrad : turret-zero offset, unrelated to AJ
     results.push({
       range: r,
       elev_mrad: elev_mrad + aj_mrad_const + zeroElevOff_mrad,
-      windage_mrad: Math.atan2(windage_m, effR) * 1000 + zeroWindOff_mrad,
+      windage_mrad: Math.atan2(windage_m, r) * 1000 + zeroWindOff_mrad,
       velocity: v,
       energy_J: 0.5 * params.bulletMass_kg * v * v,
-      tof, lag_s,
-      drop_bore_cm: st.y * 100,
+      tof,
+      drop_los_cm: -miss_m * 100,
       sd_cm: sd_m * 100,
-      aj_mrad: aj_mrad_const, cor_cm: (cor_z_display || cor_z) * 100,
+      aj_mrad: aj_mrad_const,
+      cor_cm: cor_h_m * 100,
+      cor_v_cm: cor_v_m * 100,
       mach: v / params.vs,
       thetaZero: theta0,
-      incline_deg: inclRad * 180 / Math.PI,
-      cosIncl
+      incline_deg: (params.inclination || 0) * 180 / Math.PI
     });
   }
   return results;
@@ -2734,38 +2631,6 @@ function clockClick(evt) {
 function clockHrChanged() { updateWindArrow(); computeEngagement(); }
 
 // ================================================================
-//   SPEED DROP — Accuracy 1st / Kestrel 5700 Elite
-//
-//   Brute-force factor optimization (0.00–5.00, Δ0.05).
-//   For each candidate factor, walk the trajectory (≥100 m) to find
-//   the longest *contiguous* band where |formula − true| ≤ tolerance.
-//   Priority: 1) longest band length, 2) furthest max range tiebreaker.
-//   Single-point intersections (band = 0 m) are rejected as useless.
-//   Formula:  Hold (MRAD) = Range_m / 100 − Factor
-// ================================================================
-//   SPEED DROP — Accuracy 1st / Kestrel 5700 Elite Methodology
-//   Error-Centered Best-Fit Sliding Window Optimization
-//
-//   PHASE 1: Generate 1-meter resolution trajectory (R=50..1500)
-//            via full RK4 solver → Map<range_m, elev_mrad>.
-//   PHASE 2: Exhaustive sweep F from 0.5 → 5.5 in strict 0.1 steps
-//            (integer-driven f=5..55 to eliminate float pollution).
-//   PHASE 3: For each F, sliding window detects contiguous bands
-//            where |formulaDrop − trueDrop| ≤ tacticalTolerance.
-//            Viability gate: band ≥ 100m, starts ≤ 400m, covers 400m.
-//            Primary: LONGEST BAND (maximum operational envelope).
-//            Tiebreaker: lowest average error (best curve fit quality).
-//   PHASE 4: Boundary flush — evaluate bands touching R=1500.
-//
-//   Formula at each range R: Hold = (R / 100) − F   [MRAD]
-//   Tactical tolerance: user tolerance + 0.049 (scope click rounding)
-// ================================================================
-/**
- * @param {Object} params — physics params from buildParams()
- * @param {number} tolerance — max acceptable error in MRAD (0.1 or 0.2)
- * @returns {{factor:string, minRange:number|string, maxRange:number|string}}
- */
-// ================================================================
 //   SPEED DROP FACTOR (SDF) — Applied Ballistics / Kestrel 5700 Elite
 // ================================================================
 //   Methodology (per Bryan Litz / Applied Ballistics). References:
@@ -2795,36 +2660,17 @@ function clockHrChanged() { updateWindArrow(); computeEngagement(); }
 //        error over [a,b] — selects the best-centered fit, matching
 //        AB's published behaviour.
 //
-//   WHAT CHANGED FROM THE OLD IMPLEMENTATION
-//     • No tolerance inflation (old code added 0.049 for "click round-
-//       off" — Kestrel uses the tolerance literally; inflation let
-//       sub-optimal bands win).
-//     • No 400 m anchor (the old "must cross 400m" rule hid long
-//       high-side bands that Kestrel reports, e.g. HTR-2000 407–847).
-//     • No 100 m minimum band (removed as an extrinsic filter — if
-//       the longest band is 60 m, that's what the shortcut supports).
-//     • Dial-positivity guard: ranges where (R/100 − F) < 0 are
-//       physically undialable and excluded from the search window.
+//   Dial-positivity guard: ranges where (R/100 − F) < 0 are physically
+//   undialable and excluded from the search window.
 // ================================================================
+/**
+ * @param {Object} params — physics params from buildParams()
+ * @param {number} tolerance — max acceptable error in MRAD (0.1 or 0.2)
+ * @returns {{factor:string, minRange:number|string, maxRange:number|string}}
+ */
 function computeSpeedDrop(params, tolerance) {
-  // ── KESTREL-PARITY PURE-DROP OVERRIDE ──
-  //
-  //   Kestrel computes SDF from the rifle's INTRINSIC, modifier-free
-  //   drop curve. Calling simulatePurePhysics_vFinal(params,…) returns
-  //   `elev_mrad + aj_mrad_const + zeroElevOff_mrad`, so the drop curve
-  //   is contaminated by:
-  //     • Aerodynamic Jump (a launch-time crosswind bias on elevation)
-  //     • Turret zero-offset (a per-rifle dial calibration constant)
-  //     • Coriolis on elevation (Eötvös term, integrated when omega_x set)
-  //     • Crosswind influence on RK4 y-channel (slight, but non-zero)
-  //   The grid search then fit F to the polluted curve and reported
-  //   F = 1.5 instead of Kestrel's 1.6 (and 1.4 vs 1.5 at 0.2 tolerance)
-  //   on the M-24 validation set — exactly the 0.1 MRAD systematic
-  //   shift we see in the red comparison table.
-  //
-  //   FIX: build the drop curve from a clean params clone (no wind, no
-  //   omega, no zero-offset) and walk simulate() directly so AJ/SD/
-  //   Coriolis can never enter the elevation we hand to the SDF search.
+  // SDF is fitted to the rifle's intrinsic drop curve: no wind, no aero
+  // jump, no Coriolis, no zero offset. Build that curve from a clean clone.
   const cleanParams = {
     ...params,
     wind_vx: 0,
@@ -2935,64 +2781,131 @@ function computeSpeedDrop(params, tolerance) {
 }
 
 // ================================================================
-//   buildParams
+//   INPUT READING + VALIDATION
 // ================================================================
-function buildParams() {
-  // ================================================================
-  //  STRICT TYPE-CASTING — Every DOM value forced through Number().
-  //  If any mission-critical input is NaN, we throw immediately
-  //  rather than silently producing a garbage trajectory.
-  // ================================================================
-  const drag = val('gun-drag');
+// Numeric value of an input. Empty or non-numeric → NaN. There is NO
+// fallback value: 0 is legitimate (0 °C, 0 % RH, 0 m) and must never be
+// swapped for a default the way `Number(x) || 15` did.
+function num(id) {
+  const raw = String(val(id)).trim();
+  if (raw === '') return NaN;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : NaN;
+}
+// For genuinely optional inputs only (empty = "none").
+function numOr(id, fallback) {
+  const n = num(id);
+  return Number.isNaN(n) ? fallback : n;
+}
 
-  const BC_imp   = Number(val('gun-bc'))   || 0.243;
-  const temp_C   = Number(val('env-temp')) || 15;
-  const rh       = Number(val('env-humidity'))  || 0;
-  const stationAlt_in = parseFloat(val('env-altitude'))||0;
+const INPUT_RULES = {
+  'eng-range':            { label: 'Range',               min: 1,     max: 5000 },
+  'wind-speed':           { label: 'Wind speed',          min: 0,     max: 200  },
+  'wind-clock-hr':        { label: 'Wind direction',      min: 0,     max: 12   },
+  'inclination':          { label: 'Incline',             min: -60,   max: 60   },
+  'gun-v0':               { label: 'Muzzle velocity',     min: 100,   max: 1500 },
+  'gun-bc':               { label: 'BC',                  min: 0.05,  max: 1.5  },
+  'gun-weight':           { label: 'Bullet weight',       min: 10,    max: 1000 },
+  'gun-diam':             { label: 'Bullet diameter',     min: 0.1,   max: 0.8  },
+  'gun-length':           { label: 'Bullet length',       min: 0.2,   max: 3.5  },
+  'gun-twist':            { label: 'Twist',               min: 3,     max: 40   },
+  'gun-scope-h':          { label: 'Scope height',        min: 0,     max: 30   },
+  'gun-zero':             { label: 'Zero range',          min: 10,    max: 1000 },
+  'gun-zero-elev-offset': { label: 'Zero height offset',  min: -500,  max: 500, optional: true },
+  'gun-zero-wind-offset': { label: 'Zero windage offset', min: -500,  max: 500, optional: true },
+  'gun-lat':              { label: 'Latitude',            min: -90,   max: 90   },
+  'gun-azimuth':          { label: 'Azimuth',             min: 0,     max: 360  },
+  'env-temp':             { label: 'Temperature',         min: -60,   max: 60   },
+  'env-pressure':         { label: 'Pressure',            min: 300,   max: 1100 },
+  'env-humidity':         { label: 'Humidity',            min: 0,     max: 100  },
+  'env-altitude':         { label: 'Altitude',            min: -500,  max: 9000 },
+  'env-da':               { label: 'Density altitude',    min: -2000, max: 9000, optional: true },
+  'dope-start':           { label: 'Start range',         min: 1,     max: 5000 },
+  'dope-end':             { label: 'End range',           min: 1,     max: 5000 },
+  'dope-step':            { label: 'Step',                min: 1,     max: 1000 }
+};
+const GUN_INPUT_IDS  = ['gun-v0','gun-bc','gun-weight','gun-diam','gun-length','gun-twist',
+                        'gun-scope-h','gun-zero','gun-zero-elev-offset','gun-zero-wind-offset'];
+const SHOT_INPUT_IDS = ['wind-speed','wind-clock-hr','inclination'];
 
-  // Single source of truth: resolveStationPressurePa() owns the manual-vs-GPS
-  // (QFE vs QNH→QFE) decision. buildParams consumes its output verbatim.
-  // No conditional pressure math lives here anymore — that's what caused
-  // the hypsometric failure documented in the Environment refactor.
-  const P_Pa = resolveStationPressurePa();
-  let   v0       = Number(val('gun-v0'))        || 805;
-  const zeroR    = Number(val('gun-zero'))      || 100;
-  const scopeH   = (Number(val('gun-scope-h')) || 7) / 100;
-  const weight_gr  = Number(val('gun-weight')) || 175;
-  const diam_in    = Number(val('gun-diam'))   || 0.308;
-  const length_in  = Number(val('gun-length')) || 1.24;
+function markInvalid(ids, on) {
+  for (const id of (ids || [])) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('invalid', on !== false);
+  }
+}
 
-  // HARD NaN TRAP: crash immediately if inputs are garbage
-  if (isNaN(v0)  || v0  <= 0) throw new Error('INVALID_INPUT_TYPE: v0='  + val('gun-v0'));
-  if (isNaN(BC_imp) || BC_imp <= 0) throw new Error('INVALID_INPUT_TYPE: BC=' + val('gun-bc'));
-  if (isNaN(weight_gr) || weight_gr <= 0) throw new Error('INVALID_INPUT_TYPE: weight=' + val('gun-weight'));
-  if (isNaN(diam_in)   || diam_in   <= 0) throw new Error('INVALID_INPUT_TYPE: diam=' + val('gun-diam'));
-  if (isNaN(temp_C))  throw new Error('INVALID_INPUT_TYPE: temp='  + val('env-temp'));
-  if (isNaN(P_Pa))    throw new Error('INVALID_INPUT_TYPE: pressure=' + val('env-pressure'));
+// Checks each input against INPUT_RULES, paints the bad ones red and
+// returns what is wrong. `allowEmpty` lists ids that may be blank here.
+function checkInputs(ids, allowEmpty) {
+  const problems = [], badIds = [];
+  for (const id of ids) {
+    const rule = INPUT_RULES[id];
+    if (!rule) continue;
+    const empty = String(val(id)).trim() === '';
+    const n = num(id);
+    let msg = null;
+    if (empty) {
+      if (!rule.optional && !(allowEmpty && allowEmpty.includes(id))) msg = rule.label + ' is empty';
+    } else if (Number.isNaN(n)) {
+      msg = rule.label + ' is not a number';
+    } else if (n < rule.min || n > rule.max) {
+      msg = rule.label + ' must be ' + rule.min + ' to ' + rule.max;
+    }
+    markInvalid([id], !!msg);
+    if (msg) { problems.push(msg); badIds.push(id); }
+  }
+  return { problems, badIds };
+}
+
+// Turns any solver failure into a message for the user and marks the
+// inputs responsible.
+function describeSolveError(e) {
+  if (e instanceof InputError) {
+    markInvalid(e.ids, true);
+    return 'CHECK INPUTS: ' + e.message;
+  }
+  return 'ERROR: ' + e.message;
+}
+
+// ================================================================
+//   buildParams — every input is validated first; nothing is solved
+//   with a made-up value. `extraIds` lets a caller validate its own
+//   inputs (range, table limits) in the same pass.
+// ================================================================
+function buildParams(extraIds) {
+  const useCoriolis = !!document.getElementById('tog-coriolis')?.checked;
+  const ids = [...(extraIds || []), ...GUN_INPUT_IDS, ...SHOT_INPUT_IDS];
+  if (useCoriolis) ids.push('gun-lat', 'gun-azimuth');
+  else markInvalid(['gun-lat', 'gun-azimuth'], false);
+
+  const a = checkInputs(ids);
+  const b = checkEnvironment();
+  if (a.problems.length || b.problems.length) {
+    throw new InputError([...a.problems, ...b.problems].join(' · '), [...a.badIds, ...b.badIds]);
+  }
+
+  const drag      = val('gun-drag');
+  const BC_imp    = num('gun-bc');
+  const v0        = num('gun-v0');
+  const zeroR     = num('gun-zero');
+  const scopeH    = num('gun-scope-h') / 100;
+  const weight_gr = num('gun-weight');
+  const diam_in   = num('gun-diam');
+  const length_in = num('gun-length');
+  const twist_in  = num('gun-twist');
+
+  // Atmosphere: one resolver shared with the Environment tab. P_Pa is
+  // always STATION pressure (see the Environment section).
+  const env    = resolveEnvironment();
+  const temp_C = env.temp_C;
+  const P_Pa   = env.P_Pa;
+  const rh     = env.rh;
 
   const rho = airDensity(temp_C, P_Pa, rh);
   const vs  = speedOfSound(temp_C);
-
-  if (isNaN(rho) || rho <= 0) throw new Error('INVALID_AIR_DENSITY: rho=' + rho);
-  if (isNaN(vs)  || vs  <= 0) throw new Error('INVALID_SPEED_OF_SOUND: vs=' + vs);
-
-  // ONE-SHOT BC VERIFICATION LOG
-  // Fires once per buildParams() call (i.e. once per solve). Prints the
-  // active weapon, the BC that just entered the engine, and the Mach
-  // associated with muzzle velocity. If console shows BC ≠ expected on
-  // weapon switch, the #gun-bc input was not repopulated — look at
-  // populateFormFromWeapon(), NOT the RK4 loop.
-  try {
-    const activeW = (typeof weaponLibrary !== 'undefined' && typeof activeWeaponId !== 'undefined')
-      ? weaponLibrary.find(x => x.id === activeWeaponId) : null;
-    console.info('[IMPACT/BC-LOCK] weapon=' + (activeW ? activeW.name : '(none)') +
-      ' active_BC_G7=' + BC_imp.toFixed(4) +
-      ' stored_bc=' + (activeW ? activeW.bc : 'n/a') +
-      ' muzzle_mach=' + (v0 / vs).toFixed(3));
-  } catch (e) { /* diagnostic only — never block buildParams */ }
-
-  console.error('buildParams TYPE CHECK PASSED: v0=' + v0 + ' BC=' + BC_imp +
-    ' weight=' + weight_gr + ' diam=' + diam_in + ' ρ=' + rho.toFixed(4) + ' vs=' + vs.toFixed(2));
+  if (!(rho > 0)) throw new InputError('Air density is not valid for these conditions', ['env-temp', 'env-pressure']);
+  if (!(vs  > 0)) throw new InputError('Speed of sound is not valid for this temperature', ['env-temp']);
 
   // Bullet physical parameters — strict SI
   const bulletMass_kg = weight_gr * 0.00006479891;  // grains → kg (exact NIST)
@@ -3000,48 +2913,34 @@ function buildParams() {
 
   // ================================================================
   //   SECTIONAL DENSITY & FORM FACTOR — IMPERIAL FIRST-PRINCIPLES
-  //   (pre-computed ONCE per solution; fed into RK4 accel())
+  //   (pre-computed ONCE per solution; fed into getDerivatives())
   //
   //     bullet_weight_lbs = bullet_weight_grains / 7000
   //     SD  = bullet_weight_lbs / bullet_diameter_inches²   [lb/in²]
-  //     i   = SD / BC_G7                                    [dimensionless]
+  //     i   = SD / BC                                       [dimensionless]
   //
-  //   Inside accel(), the dynamic Mach-driven Cd from the G7 curve is
-  //   scaled by i exactly as required by the Applied Ballistics model:
-  //
-  //     Cd_actual(M) = Cd_G7(M) × i
+  //     Cd_actual(M) = Cd_ref(M) × i
   //     a_drag = 0.5 × ρ × V² × A_m² × Cd_actual(M) / m_kg
-  //
-  //   A_m² = π × (d_inches × 0.0254)² / 4
   // ================================================================
   const bullet_weight_lbs = weight_gr / 7000;
   const sectional_density = bullet_weight_lbs / (diam_in * diam_in);
   const form_factor = sectional_density / BC_imp;
   const bullet_area_m2 = Math.PI * bulletDiam_m * bulletDiam_m * 0.25;
-  // Bullet length expressed in calibers (L/d) — drives the gyroscopic
-  // jump coefficient inside aeroJump(). Computed once per solve.
-  const length_cal = (length_in > 0 && diam_in > 0) ? (length_in / diam_in) : 4.0;
+  // Bullet length in calibers (L/d) — drives the aerodynamic-jump coefficient.
+  const length_cal = length_in / diam_in;
 
   // Static drag pre-multiplier (McCoy, Modern Exterior Ballistics p. 209):
-  //   A_drag = (π · ρ · d² · i · Cd_G7) / (8 · m)
-  //   Factored as:  A_drag = MCCOY_STATIC · ρ · Cd_G7
-  //   where MCCOY_STATIC = (π · d² · i) / (8 · m)
-  //
-  //   Identity with 0.5·ρ·v²·A·(Cd·i)/m form verified algebraically
-  //   (A = π·d²/4 ⇒ 0.5·(π/4) = π/8). Kept in this literal shape
-  //   per Principal Architect directive.
+  //   A_drag = (π · ρ · d² · i · Cd) / (8 · m) = MCCOY_STATIC · ρ · Cd
   const MCCOY_STATIC  = (Math.PI * bulletDiam_m * bulletDiam_m * form_factor) / (8 * bulletMass_kg);
   const drag_k_static = MCCOY_STATIC;  // legacy name alias
 
-  // BC-INVARIANT GEOMETRY CONSTANT for velocity-banded dynamic form factor:
-  //   MCCOY_BC_FACTOR = (π · d² · SD) / (8 · m)  = MCCOY_STATIC × BC
-  // In the RK4 hot loop:  mccoy_static_dynamic = MCCOY_BC_FACTOR / current_bc
-  // This eliminates the full form-factor recomputation — one divide per stage.
+  // BC-invariant geometry constant for the velocity-banded form factor:
+  //   MCCOY_BC_FACTOR = (π · d² · SD) / (8 · m) = MCCOY_STATIC × BC
   const MCCOY_BC_FACTOR = MCCOY_STATIC * BC_imp;
 
-  let windSpeed = parseFloat(val('wind-speed'))||0;
+  const windSpeed = num('wind-speed');
   const windMs = globalUnits==='imperial' ? windSpeed*0.44704 : windSpeed/3.6;
-  const clockHr = parseFloat(val('wind-clock-hr'))||0;
+  const clockHr = num('wind-clock-hr');
   const clockRad = (clockHr/12)*2*Math.PI;
 
   // Wind decomposition — ballistics "FROM clock" convention:
@@ -3049,121 +2948,102 @@ function buildParams() {
   //    3 = wind source right     → blows leftward       (−z)
   //    6 = wind source behind    → blows downrange      (tailwind, +x)
   //    9 = wind source left      → blows rightward      (+z)
-  //
-  //   Source position on clock face:  p = r·( cos(θ), 0, sin(θ) )
-  //   Wind VELOCITY vector points AWAY from the source through the shooter:
-  //     V = windMs · (−cos(θ), 0, −sin(θ))
-  //
-  //   BOTH axes must carry the minus sign for a self-consistent rotation.
-  //   The prior implementation omitted the minus on wind_vz, producing a
-  //   z-axis mirror: the RK4 drifted the bullet left for "FROM 9" and right
-  //   for "FROM 3" — physically inverted. Magnitude-only QC tables hid the
-  //   inversion on pure-wind baselines, but it reappeared as destructive
-  //   interference the moment spin-drift (which uses the correct RH→+z
-  //   convention) was added on top. That is the full-range 0.7 vs 1.7 MRAD
-  //   divergence on M-24 / 11:00 and the 1.6 vs 2.28 on HTR-2000 / 9:00.
+  //   Wind VELOCITY points away from the source through the shooter:
+  //     V = windMs · (−cos θ, 0, −sin θ)
   const wind_vx = -windMs * Math.cos(clockRad);
   const wind_vz = -windMs * Math.sin(clockRad);
 
-  const sg = millerSg(weight_gr, diam_in, length_in,
-    parseFloat(val('gun-twist'))||10, v0);
+  const sg = millerSg(weight_gr, diam_in, length_in, twist_in, v0, temp_C, P_Pa);
   const clickUnit = val('gun-click-unit')||'0.1mrad';
-  const lat_deg = parseFloat(val('gun-lat'))||32;
-  const stationAlt_m = stationAlt_in;
+  const lat_deg = numOr('gun-lat', 0);
 
   const p = {
     BC_G7: BC_imp,    // Imperial BC (lb/in²) — used directly in retardation
     rho, vs, v0, g:9.80665, zeroRange:zeroR, scopeH,
     wind_vx, wind_vz, windMs, clockRad,
     // wind_lateral_mps mirrors wind_vz exactly — same sign, same convention.
-    // Kept as a named alias for any downstream consumer that still reads the
-    // legacy field; aeroJump() consumes wind_vz directly at the call site.
     wind_lateral_mps: wind_vz,
     dragTable: drag==='G7' ? G7_CD : G1_CD,
-    inclination: (parseFloat(val('inclination'))||0)*Math.PI/180,
+    inclination: num('inclination')*Math.PI/180,
     sg, length_cal, spinDir: parseFloat(val('gun-spin-dir'))||1,
+    useSpinDrift: !!document.getElementById('tog-spindrift')?.checked,
+    useAeroJump:  !!document.getElementById('tog-aerojump')?.checked,
     bulletMass_kg,
     bulletDiam_m,
-    // Pre-computed imperial-derived ballistic scalars (universal):
     sectional_density,     // SD = m_lb / d_in²        [lb/in²]
-    form_factor,           // i  = SD / BC_G7          [dimensionless]
+    form_factor,           // i  = SD / BC             [dimensionless]
     bullet_area_m2,        // A  = π·d_m²/4            [m²]
     bullet_weight_lbs,     //                          [lb]
-    drag_k_static,         // 0.5·i·A/m                [m²/kg]
+    drag_k_static,
     MCCOY_STATIC,          // (π·d²·i)/(8·m) — McCoy p.209 static pre-factor
     MCCOY_BC_FACTOR,       // (π·d²·SD)/(8·m) — BC-invariant, for dynamic i per step
     lat_deg, clickUnit,
-    zeroElevOff: parseFloat(val('gun-zero-elev-offset'))||0,
-    zeroWindOff: parseFloat(val('gun-zero-wind-offset'))||0
+    zeroElevOff: numOr('gun-zero-elev-offset', 0),
+    zeroWindOff: numOr('gun-zero-wind-offset', 0)
   };
 
-  // ICAO troposphere lapse rate: enable when station altitude > 0
-  // or always enable for consistency (marginal cost at sea level)
+  // ICAO troposphere lapse rate above the station (marginal cost at sea level)
   p.useLapseRate = true;
-  p.stationAlt_m = stationAlt_m;
+  p.stationAlt_m = env.alt_m;
   p.stationTemp_C = temp_C;
   p.stationP_Pa = P_Pa;
   p.rh_pct = rh;
 
-  // Azimuth-dependent Coriolis + Eötvös (per-step in RK4)
-  if (document.getElementById('tog-coriolis')?.checked) {
+  // Azimuth-dependent Coriolis + Eötvös (integrated per step in RK4)
+  if (useCoriolis) {
     const OMEGA = 7.2921159e-5; // Earth rotation rate (rad/s)
     const lat_rad = lat_deg * Math.PI / 180;
-    const azimuth_deg = parseFloat(val('gun-azimuth'))||0;
-    const az_rad = azimuth_deg * Math.PI / 180;
-    // Project Earth rotation onto firing-line coordinate system
-    // x=downrange, y=up, z=right
+    const az_rad = num('gun-azimuth') * Math.PI / 180;
+    // Project Earth rotation onto the level firing frame: x=downrange, y=up, z=right
     p.omega_x =  OMEGA * Math.cos(lat_rad) * Math.cos(az_rad);
     p.omega_y =  OMEGA * Math.sin(lat_rad);
     p.omega_z = -OMEGA * Math.cos(lat_rad) * Math.sin(az_rad);
   }
 
-  // Velocity-banded BC: parse from UI if available
-  // Format: JSON array of {v: m/s, bc: imperial BC} breakpoints
-  // Sorted descending by velocity for interpolateBC() in the RK4 hot loop.
-  // Dynamic form factor is recomputed per RK4 stage via:
-  //   mccoy_static = MCCOY_BC_FACTOR / interpolateBC(v, segments, BC_G7)
-  // No per-segment pre-computation needed — one divide per stage call.
+  // Velocity-banded BC: JSON array of {v: m/s, bc: imperial BC} breakpoints,
+  // sorted descending by velocity for interpolateBC() in the RK4 hot loop.
+  // Malformed breakpoints are dropped, never replaced by a default.
   const bcSegStr = val('gun-bc-segments');
   if (bcSegStr && bcSegStr.trim()) {
     try {
       const segs = JSON.parse(bcSegStr);
-      if (Array.isArray(segs) && segs.length > 0) {
-        p.bcSegments = segs.map(s => ({
-          v:  parseFloat(s.v)  || 0,
-          bc: parseFloat(s.bc) || BC_imp
-        })).sort((a, b) => b.v - a.v); // descending by velocity
-        console.error('VELOCITY-BANDED BC ACTIVE:', JSON.stringify(p.bcSegments));
+      if (Array.isArray(segs)) {
+        const clean = segs
+          .map(s => ({ v: Number(s.v), bc: Number(s.bc) }))
+          .filter(s => Number.isFinite(s.v) && s.v > 0 && Number.isFinite(s.bc) && s.bc > 0)
+          .sort((x, y) => y.v - x.v); // descending by velocity
+        if (clean.length > 0) p.bcSegments = clean;
       }
-    } catch (e) { /* invalid JSON, use single static BC */ }
+    } catch (e) { /* invalid JSON → single static BC */ }
   }
 
   return p;
 }
 
 function updateSgDisplay() {
-  const sg = millerSg(
-    parseFloat(val('gun-weight'))||175, parseFloat(val('gun-diam'))||0.308,
-    parseFloat(val('gun-length'))||1.24, parseFloat(val('gun-twist'))||10,
-    parseFloat(val('gun-v0'))||805);
+  const env = resolveEnvironment();
+  const sg = millerSg(num('gun-weight'), num('gun-diam'), num('gun-length'),
+    num('gun-twist'), num('gun-v0'), env.temp_C, env.P_Pa);
   const el = document.getElementById('gun-sg-display');
-  if (el) el.textContent = 'Sg = '+sg.toFixed(2);
+  if (el) el.textContent = Number.isFinite(sg) ? 'Sg = '+sg.toFixed(2) : 'Sg = —';
 }
 
 // ================================================================
 //   ENGAGEMENT — Fire Solution Display
 //   Wind direction: positive = HOLD RIGHT (dial R), negative = HOLD LEFT (dial L)
 // ================================================================
+const TRANSONIC_MACH = 1.2;   // conventional start of the transonic zone
+
 function computeEngagement() {
-  let range = parseFloat(val('eng-range'))||300;
-  if (globalUnits==='imperial') range *= 0.9144;
   const cu = val('gun-click-unit');
   const errEl = document.getElementById('eng-error');
 
   try {
-    const params = buildParams();
+    const params = buildParams(['eng-range']);
+    let range = num('eng-range');
+    if (globalUnits==='imperial') range *= 0.9144;
     const sol = simulatePurePhysics_vFinal(params, [range]);
-    if (!sol.length) throw new Error('No solution');
+    if (!sol.length) throw new InputError('Target is beyond the reach of this load', ['eng-range']);
     const s = sol[0];
 
     setHTML('sol-elev-val', fmtElev(s.elev_mrad, activeUnit, cu));
@@ -3175,7 +3055,7 @@ function computeEngagement() {
     const correction_mrad = -s.windage_mrad;
     const absW = Math.abs(correction_mrad);
     const dirR = correction_mrad >= 0;
-    const arrow = dirR ? '\u25B6' : '\u25C0';
+    const arrow = dirR ? '▶' : '◀';
     const dirLabel = dirR ? 'R' : 'L';
 
     const windLbl = document.getElementById('sol-wind-lbl');
@@ -3186,40 +3066,58 @@ function computeEngagement() {
     else set('sol-wind-val', arrow+' '+Math.round(mradToClicks(absW,cu))+' clk');
 
     const absE = Math.abs(s.elev_mrad), eDir = s.elev_mrad > 0 ? ' U' : s.elev_mrad < 0 ? ' D' : '';
-    set('sol-elev-sub', absE.toFixed(3)+eDir+' MRAD \u00B7 '+mradToMoa(absE).toFixed(2)+eDir+' MOA \u00B7 '+Math.round(mradToClicks(absE,cu))+eDir+' clk');
-    set('sol-wind-sub', correction_mrad.toFixed(3)+' MRAD \u00B7 '+mradToMoa(correction_mrad).toFixed(2)+' MOA \u00B7 '+mradToClicks(correction_mrad,cu).toFixed(0)+' clk');
+    set('sol-elev-sub', absE.toFixed(3)+eDir+' MRAD · '+mradToMoa(absE).toFixed(2)+eDir+' MOA · '+Math.round(mradToClicks(absE,cu))+eDir+' clk');
+    set('sol-wind-sub', correction_mrad.toFixed(3)+' MRAD · '+mradToMoa(correction_mrad).toFixed(2)+' MOA · '+mradToClicks(correction_mrad,cu).toFixed(0)+' clk');
 
     set('sol-vel', s.velocity.toFixed(0)+' m/s');
     set('sol-energy', s.energy_J.toFixed(0)+' J');
     set('sol-tof', s.tof.toFixed(3)+' s');
-    set('sol-drop', Math.abs(s.drop_bore_cm).toFixed(1)+' cm');
+    // Drop relative to the LINE OF SIGHT (includes sight height): − below, + above.
+    const dLos = s.drop_los_cm;
+    set('sol-drop', (dLos > 0.05 ? '+' : dLos < -0.05 ? '−' : '')+Math.abs(dLos).toFixed(1)+' cm');
+
+    // Transonic range: where the bullet slows to Mach 1.2 along this line of sight.
+    const tsEl = document.getElementById('sol-transonic');
+    const tsRow = document.getElementById('sol-transonic-row');
+    if (tsEl && tsRow) {
+      const ts = machRange(s.thetaZero, inclinedParams(params), TRANSONIC_MACH);
+      const past = ts !== null && range > ts;
+      tsRow.classList.toggle('past', past);
+      if (ts === null)    tsEl.textContent = 'NOT REACHED';
+      else if (ts <= 0)   tsEl.textContent = 'FROM THE MUZZLE';
+      else                tsEl.textContent = Math.round(ts)+' m'+(past ? ' — TARGET IS PAST IT' : '');
+    }
 
     const bdEl=document.getElementById('sol-breakdown');
     const incRow=document.getElementById('bd-row-incline');
-    const hasCor=document.getElementById('tog-coriolis')?.checked;
-    const hasSD=document.getElementById('tog-spindrift')?.checked;
-    const hasAJ=document.getElementById('tog-aerojump')?.checked;
-    const hasIncl=Math.abs(s.incline_deg||0)>0.05;
+    const hasCor=params.omega_x !== undefined;
+    const hasSD=params.useSpinDrift;
+    const hasAJ=params.useAeroJump;
+    const hasIncl=Math.abs(s.incline_deg)>0.05;
 
     if (hasCor||hasSD||hasAJ||hasIncl) {
       bdEl.style.display='block';
       if(incRow) incRow.style.display=hasIncl?'flex':'none';
-      if(hasIncl) set('bd-incline', ((s.incline_deg||0)>=0?'+':'')+(s.incline_deg||0).toFixed(1)+'\u00B0 \u2192 cos='+(s.cosIncl||1).toFixed(4));
+      if(hasIncl) set('bd-incline', (s.incline_deg>=0?'+':'−')+Math.abs(s.incline_deg).toFixed(1)+'° '+(s.incline_deg>=0?'UPHILL':'DOWNHILL')+' · SOLVED ON SLANT RANGE');
       // Spin drift in MRAD: sd_cm / range_m * 10
       const sd_mrad = range > 0 ? (s.sd_cm / 100) / range * 1000 : 0;
       set('bd-spindrift', hasSD ? sd_mrad.toFixed(3)+' MRAD ('+s.sd_cm.toFixed(1)+' cm)' : 'OFF');
       set('bd-aerojump', hasAJ ? s.aj_mrad.toFixed(3)+' MRAD' : 'OFF');
-      set('bd-coriolis', hasCor ? s.cor_cm.toFixed(1)+' cm' : 'OFF');
+      // Coriolis: taken from the integrated solution (with − without Earth rotation).
+      set('bd-coriolis', hasCor
+        ? Math.abs(s.cor_cm).toFixed(1)+' cm '+(s.cor_cm>=0?'R':'L')+' · '+Math.abs(s.cor_v_cm).toFixed(1)+' cm '+(s.cor_v_cm>=0?'UP':'DOWN')
+        : 'OFF');
     } else { bdEl.style.display='none'; }
 
     if(errEl) errEl.style.display='none';
 
-
   } catch(e) {
-    if(errEl) { errEl.textContent='ERROR: '+e.message; errEl.style.display='block'; }
-    set('sol-elev-val','\u2014'); set('sol-wind-val','\u2014');
+    if(errEl) { errEl.textContent=describeSolveError(e); errEl.style.display='block'; }
+    set('sol-elev-val','—'); set('sol-wind-val','—');
     set('sol-elev-sub',''); set('sol-wind-sub','');
-    set('sol-vel','\u2014'); set('sol-energy','\u2014'); set('sol-tof','\u2014'); set('sol-drop','\u2014');
+    set('sol-vel','—'); set('sol-energy','—'); set('sol-tof','—'); set('sol-drop','—');
+    set('sol-transonic','—');
+    const tsRow=document.getElementById('sol-transonic-row'); if(tsRow) tsRow.classList.remove('past');
     const bd=document.getElementById('sol-breakdown'); if(bd) bd.style.display='none';
   }
 }
@@ -3271,13 +3169,24 @@ function removeMultiWind(idx) {
 //   DOPE TABLE — with unit selectors & Multi-Wind bracket
 // ================================================================
 function generateDope() {
-  const start=parseFloat(val('dope-start'))||100, end=parseFloat(val('dope-end'))||1000;
-  const step=parseFloat(val('dope-step'))||50;
-  const ranges=[]; for(let r=start;r<=end;r+=step) ranges.push(r);
-  if(!ranges.length) return;
-
+  const wrap=document.getElementById('dope-table-wrap');
+  const ranges=[];
   let params, sol;
-  try { params=buildParams(); sol=simulatePurePhysics_vFinal(params,ranges); } catch(e) { console.error('GENERATE FATAL:', e.message, e); return; }
+  try {
+    params=buildParams(['dope-start','dope-end','dope-step']);
+    const start=num('dope-start'), end=num('dope-end'), step=num('dope-step');
+    if (end < start) throw new InputError('End range is below the start range', ['dope-end']);
+    if ((end-start)/step > 600) throw new InputError('Too many rows \u2014 increase the step', ['dope-step']);
+    for(let r=start;r<=end+1e-9;r+=step) ranges.push(Math.round(r*1000)/1000);
+    sol=simulatePurePhysics_vFinal(params,ranges);
+    if(!sol.length) throw new InputError('No range in the table can be reached with this load', ['dope-start']);
+  } catch(e) {
+    if(wrap) wrap.innerHTML='<div class="inline-error">'+describeSolveError(e)+'</div>';
+    return;
+  }
+  // Rows beyond this slant range are past the transonic boundary.
+  const transonic_m = machRange(sol[0].thetaZero, inclinedParams(params), TRANSONIC_MACH);
+  let anyPast = false;
 
   const cu=val('gun-click-unit');
   const eu=val('dope-elev-unit')||'mrad', wu=val('dope-wind-unit')||'mrad';
@@ -3291,8 +3200,7 @@ function generateDope() {
   // ── Multi-Wind: pre-compute solutions for each bracketed wind speed ──
   let mwSolutions = [];
   if (oMW && multiWindSpeeds.length) {
-    const clockHr = parseFloat(val('wind-clock-hr'))||0;
-    const clockRad = (clockHr/12)*2*Math.PI;
+    const clockRad = params.clockRad;
     for (const spd of multiWindSpeeds) {
       const wMs = globalUnits==='imperial' ? spd*0.44704 : spd/3.6;
       // Same FROM-clock convention as buildParams (both axes carry −).
@@ -3325,7 +3233,9 @@ function generateDope() {
   let rows='';
   for(let ri=0; ri<sol.length; ri++) {
     const s = sol[ri];
-    rows+='<tr><td>'+s.range+' m</td>';
+    const past = transonic_m !== null && s.range > transonic_m;
+    if (past) anyPast = true;
+    rows+='<tr'+(past?' class="transonic"':'')+'><td>'+s.range+' m'+(past?' <span class="ts-flag">TS</span>':'')+'</td>';
     if(oE) rows+='<td class="elev-val">'+fmtElevNum(s.elev_mrad,eu,cu)+'</td>';
     if(oW) {
       // DOPE shows REQUIRED CORRECTION (dial direction), not physical drift.
@@ -3355,8 +3265,13 @@ function generateDope() {
     if(oT) rows+='<td>'+s.tof.toFixed(3)+'</td>';
     rows+='</tr>';
   }
-  const wrap=document.getElementById('dope-table-wrap');
-  if(wrap) wrap.innerHTML='<table id="dope-table-render"><thead>'+h+'</thead><tbody>'+rows+'</tbody></table>';
+  let note;
+  if (transonic_m === null)   note = 'Supersonic (above Mach '+TRANSONIC_MACH+') over the whole table.';
+  else if (transonic_m <= 0)  note = '<span class="ts-flag">TS</span> Transonic from the muzzle \u2014 predictions are less reliable.';
+  else if (anyPast)           note = '<span class="ts-flag">TS</span> = past the transonic boundary: the bullet drops below Mach '+TRANSONIC_MACH+' at '+Math.round(transonic_m)+' m. Predictions beyond it are less reliable.';
+  else                        note = 'Transonic boundary (Mach '+TRANSONIC_MACH+') at '+Math.round(transonic_m)+' m \u2014 beyond this table.';
+  if(wrap) wrap.innerHTML='<table id="dope-table-render"><thead>'+h+'</thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="dope-note">'+note+'</div>';
 }
 
 // ================================================================
@@ -3367,18 +3282,27 @@ function generateId() { return 'w'+Date.now().toString(36)+Math.random().toStrin
 function getWeaponFromForm() {
   return {
     id: activeWeaponId||generateId(), name:val('gun-name')||'Custom', ammoId:val('gun-ammo-preset')||'',
-    v0:parseFloat(val('gun-v0'))||805, bc:parseFloat(val('gun-bc'))||0.243,
-    dragModel:val('gun-drag')||'G7', weight:parseFloat(val('gun-weight'))||175,
-    diam:parseFloat(val('gun-diam'))||0.308, length:parseFloat(val('gun-length'))||1.24,
-    twist:parseFloat(val('gun-twist'))||10, spinDir:parseFloat(val('gun-spin-dir'))||1,
-    scopeH:parseFloat(val('gun-scope-h'))||7.5, zero:parseFloat(val('gun-zero'))||100,
+    // Callers validate the form first (saveActiveWeapon), so these are real values.
+    v0:num('gun-v0'), bc:num('gun-bc'),
+    dragModel:val('gun-drag')||'G7', weight:num('gun-weight'),
+    diam:num('gun-diam'), length:num('gun-length'),
+    twist:num('gun-twist'), spinDir:parseFloat(val('gun-spin-dir'))||1,
+    scopeH:num('gun-scope-h'), zero:num('gun-zero'),
     clickUnit:val('gun-click-unit')||'0.1mrad',
-    zeroElevOff:parseFloat(val('gun-zero-elev-offset'))||0,
-    zeroWindOff:parseFloat(val('gun-zero-wind-offset'))||0,
-    suppressed:false, lat:parseFloat(val('gun-lat'))||32,
-    azimuth:parseFloat(val('gun-azimuth'))||0,
+    zeroElevOff:numOr('gun-zero-elev-offset', 0),
+    zeroWindOff:numOr('gun-zero-wind-offset', 0),
+    suppressed:false, lat:numOr('gun-lat', 32),
+    azimuth:numOr('gun-azimuth', 0),
     bcSegments:val('gun-bc-segments')||''
   };
+}
+
+// A stored value for an input, or '' when it is missing — never an
+// invented number. An empty field is painted red by checkInputs().
+function storedOrEmpty(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : '';
+  if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return v;
+  return '';
 }
 
 function populateFormFromWeapon(w) {
@@ -3390,28 +3314,29 @@ function populateFormFromWeapon(w) {
   if(ddText) ddText.textContent = ammo ? ammo.name : '-- Custom --';
   const items = document.querySelectorAll('#ammo-dd-list .custom-dd-item');
   items.forEach(li => li.classList.toggle('active', li.dataset.value === (w.ammoId||'')));
-  document.getElementById('gun-v0').value = w.v0||805;
-  // BC priority: w.bcTrue (weapon-specific Doppler-measured) → w.bc (legacy)
-  // → ammo.bcG7 (shared cartridge baseline). Reading ammo.bcG7 first
-  // collapsed every weapon onto the M118LR generic value of 0.251 and
-  // produced the uniform 3.3 % drag deficit observed across all ranges.
+  document.getElementById('gun-v0').value = storedOrEmpty(w.v0);
+  // BC priority: weapon-specific trued value → stored BC → the cartridge's
+  // own catalogue BC. Nothing else.
   const _bcResolved =
     (typeof w.bcTrue === 'number' && w.bcTrue > 0) ? w.bcTrue :
-    (typeof w.bc     === 'number' && w.bc     > 0) ? w.bc     :
-    (ammo && ammo.bcG7) ? ammo.bcG7 : 0.243;
+    storedOrEmpty(w.bc) !== '' ? w.bc :
+    (ammo && ammo.bcG7) ? ammo.bcG7 : '';
   document.getElementById('gun-bc').value = _bcResolved;
   document.getElementById('gun-drag').value = w.dragModel||'G7';
-  document.getElementById('gun-weight').value = w.weight||(ammo?ammo.weight:175);
-  document.getElementById('gun-diam').value = w.diam||(ammo?ammo.diam:0.308);
-  document.getElementById('gun-length').value = w.length||(ammo?ammo.length:1.24);
-  document.getElementById('gun-twist').value = w.twist||10;
+  // Bullet dimensions: the weapon's own value, else its cartridge's catalogue value.
+  const fromAmmo = (v, k) => storedOrEmpty(v) !== '' ? v : (ammo ? ammo[k] : '');
+  document.getElementById('gun-weight').value = fromAmmo(w.weight, 'weight');
+  document.getElementById('gun-diam').value = fromAmmo(w.diam, 'diam');
+  document.getElementById('gun-length').value = fromAmmo(w.length, 'length');
+  document.getElementById('gun-twist').value = storedOrEmpty(w.twist);
   document.getElementById('gun-spin-dir').value = w.spinDir||1;
-  document.getElementById('gun-scope-h').value = w.scopeH||7.5;
-  document.getElementById('gun-zero').value = w.zero||100;
+  document.getElementById('gun-scope-h').value = storedOrEmpty(w.scopeH);
+  document.getElementById('gun-zero').value = storedOrEmpty(w.zero);
   document.getElementById('gun-click-unit').value = w.clickUnit||'0.1mrad';
-  document.getElementById('gun-zero-elev-offset').value = w.zeroElevOff||0;
-  document.getElementById('gun-zero-wind-offset').value = w.zeroWindOff||0;
-  document.getElementById('gun-lat').value = w.lat||32;
+  // Optional fields: empty means "no offset".
+  document.getElementById('gun-zero-elev-offset').value = storedOrEmpty(w.zeroElevOff);
+  document.getElementById('gun-zero-wind-offset').value = storedOrEmpty(w.zeroWindOff);
+  document.getElementById('gun-lat').value = w.lat ?? 32;
   document.getElementById('gun-azimuth').value = w.azimuth||0;
   document.getElementById('gun-bc-segments').value = w.bcSegments||'';
   updateSgDisplay();
@@ -3554,6 +3479,13 @@ function collapseGunEditor() {
 
 function saveActiveWeapon() {
   if (!activeWeaponId) return;
+  // Never store a profile built from blank or out-of-range fields.
+  const chk = checkInputs([...GUN_INPUT_IDS, 'gun-lat', 'gun-azimuth'], ['gun-lat', 'gun-azimuth']);
+  if (chk.problems.length) {
+    const st0=document.getElementById('gun-save-status');
+    if(st0) st0.textContent='NOT SAVED \u2014 '+chk.problems.join(' \u00B7 ');
+    return;
+  }
   const w = getWeaponFromForm(); w.id = activeWeaponId;
   // Preserve suppressed + pinned flags from library
   const existing = weaponLibrary.find(x=>x.id===activeWeaponId);
@@ -3583,7 +3515,14 @@ function hideAddLot() {
 function saveAmmoLot() {
   const name = val('lot-name-input').trim();
   if (!name || !activeWeaponId) return;
-  const v0 = parseFloat(val('lot-vel-input')) || parseFloat(val('gun-v0')) || 805;
+  // Lot velocity as typed; if left empty, the muzzle velocity currently in
+  // the form. Neither usable → mark the lot field red and save nothing.
+  let v0 = num('lot-vel-input');
+  if (Number.isNaN(v0)) v0 = num('gun-v0');
+  const rule = INPUT_RULES['gun-v0'];
+  const okV = Number.isFinite(v0) && v0 >= rule.min && v0 <= rule.max;
+  markInvalid(['lot-vel-input'], !okV);
+  if (!okV) return;
   const w = weaponLibrary.find(x => x.id === activeWeaponId);
   if (!w) return;
   if (!w.ammoLots) w.ammoLots = [];
@@ -4065,380 +4004,477 @@ function onAmmoSelect() {
 // ================================================================
 //   ENVIRONMENT
 // ================================================================
+//   One mode. Editable fields: temperature, pressure, altitude,
+//   humidity, plus an optional Kestrel density altitude that overrides
+//   T/P/RH. "Get my conditions" fills them from GPS + Open-Meteo in one
+//   tap; nothing is ever locked and nothing reverts on its own.
+//
+//   PRESSURE CONTRACT
+//   envState.stationP_hPa is the only pressure the solver sees, and it
+//   is always STATION (absolute) pressure. The [Station]/[QNH] switch
+//   changes how the pressure FIELD is shown and typed — never what a
+//   number already entered means:
+//     • typing in the field         → station pressure is recomputed
+//     • flipping the switch         → the FIELD is re-rendered from the
+//                                     stored station pressure
+//     • editing altitude/temperature while in QNH → the typed QNH is
+//       reduced again with the new altitude/temperature
 // ================================================================
-//   QNH ↔ STATION PRESSURE — ICAO Standard Barometric Formula
-//
-//   Aviation convention: QNH is the sea-level-equivalent pressure
-//   computed against the ICAO standard atmosphere (T₀ = 288.15 K,
-//   L = −0.0065 K/m, exponent 5.2559). To recover station pressure
-//   (QFE) at geometric altitude h_m we invert that mapping:
-//
-//       P_station = P_qnh · (1 − L·h / T₀)^5.2559
-//                 = P_qnh · (1 − 0.0065·h / 288.15)^5.2559
-//
-//   The observed station temperature is NOT part of this mapping —
-//   QNH by definition rides on the ICAO SL temperature. Using live
-//   T here is the error mode that previously leaked into buildParams.
-//   One shared helper, one direction, no double-conversion anywhere.
-// ================================================================
-function qnhToStation(P_qnh_Pa, altitude_m) {
-  if (!(altitude_m > 0)) return P_qnh_Pa;
-  const x = 1 - (0.0065 * altitude_m) / 288.15;
-  if (x <= 0) return P_qnh_Pa; // absurdly high altitude — clamp
-  return P_qnh_Pa * Math.pow(x, 5.2559);
+const G0_MPS2 = 9.80665;      // standard gravity
+const R_DRY_AIR = 287.058;    // J/(kg·K)
+
+// Hypsometric equation: pressure after moving dh_m metres (+ = up) to a
+// level where the air temperature is tempAtTarget_C. The layer-mean
+// temperature assumes the standard 6.5 K/km lapse across the layer.
+function pressureAtHeight(P_Pa, dh_m, tempAtTarget_C) {
+  const T_mean = (tempAtTarget_C + 273.15) + 0.0065 * dh_m / 2;
+  return P_Pa * Math.exp(-G0_MPS2 * dh_m / (R_DRY_AIR * T_mean));
+}
+// Sea-level (QNH) pressure → station pressure at altitude_m, using the
+// actual station temperature. Altitude matters: ~12 hPa per 100 m.
+function qnhToStation(P_qnh_Pa, altitude_m, temp_C) {
+  return pressureAtHeight(P_qnh_Pa, altitude_m, temp_C);
+}
+// Exact inverse of qnhToStation.
+function stationToQnh(P_station_Pa, altitude_m, temp_C) {
+  const T_mean = (temp_C + 273.15) + 0.0065 * altitude_m / 2;
+  return P_station_Pa * Math.exp(G0_MPS2 * altitude_m / (R_DRY_AIR * T_mean));
 }
 
-// Environment source state. 'manual' = user enters station pressure
-// directly. 'gps' = weather API returns QNH + elevation; we derive
-// station pressure and lock the fields.
-const ENV_SOURCE_KEY = 'impact_env_source';
-function getEnvSource() {
-  const s = localStorage.getItem(ENV_SOURCE_KEY);
-  return (s === 'gps') ? 'gps' : 'manual';
+const ENV_KEY    = 'impact_env';
+const ENV_FIELDS = ['env-temp', 'env-pressure', 'env-altitude', 'env-humidity', 'env-da'];
+const ENV_STALE_MS = 60 * 60 * 1000;   // weather older than this is flagged
+
+let envState = {
+  pMode: 'station',        // how the pressure FIELD is shown: 'station' | 'qnh'
+  stationP_hPa: 1013.25,   // the stored quantity — always station pressure
+  meta: {},                // per field: { src: 'weather'|'manual'|'icao'|'kestrel', ts }
+  lastFetch: null          // { ts, altSrc }
+};
+
+function envFieldEl(id) { return document.getElementById(id); }
+function envDaActive()  { return String(val('env-da')).trim() !== ''; }
+
+// Recompute the stored station pressure from what is typed in the field.
+function syncStationPressure() {
+  const typed = num('env-pressure');
+  envState.stationP_hPa = (envState.pMode === 'qnh')
+    ? qnhToStation(typed * 100, num('env-altitude'), num('env-temp')) / 100
+    : typed;
 }
 
-// Resolve the station pressure that should be fed to the solver.
-// Manual mode: input IS station pressure — return verbatim.
-// GPS mode:   input IS QNH — convert using altitude + ICAO formula.
-// This is the single authoritative entry point consumed by
-// updateEnvDerived() AND buildParams(). No other code converts pressure.
-function resolveStationPressurePa() {
-  const P_field_Pa = (parseFloat(val('env-pressure')) || 1013.25) * 100;
-  const alt_m      = parseFloat(val('env-altitude'))  || 0;
-  return (getEnvSource() === 'gps')
-    ? qnhToStation(P_field_Pa, alt_m)
-    : P_field_Pa;
+// Re-render the pressure field from the stored station pressure.
+// The stored value is not touched.
+function renderPressureField() {
+  const el = envFieldEl('env-pressure');
+  if (!el || !Number.isFinite(envState.stationP_hPa)) return;
+  let shown = envState.stationP_hPa;
+  if (envState.pMode === 'qnh') {
+    shown = stationToQnh(envState.stationP_hPa * 100, num('env-altitude'), num('env-temp')) / 100;
+    if (!Number.isFinite(shown)) return;
+  }
+  el.value = shown.toFixed(1);
+}
+
+function setPressureMode(mode) {
+  mode = (mode === 'qnh') ? 'qnh' : 'station';
+  if (mode === envState.pMode) return;
+  if (mode === 'qnh' && (Number.isNaN(num('env-altitude')) || Number.isNaN(num('env-temp')))) {
+    checkInputs(['env-temp', 'env-altitude']);
+    showEnvBanner('Enter temperature and altitude first — a sea-level pressure is reduced to your altitude with both.');
+    return;
+  }
+  envState.pMode = mode;
+  renderPressureField();
+  updateEnvDerived();
+  computeEngagement();
+}
+
+// ISA air density at a given (density) altitude, kg/m³.
+function isaDensityAt(h_m) {
+  const T_K = 288.15 - 0.0065 * h_m;
+  return 101325 * Math.pow(T_K / 288.15, 5.25588) / (R_DRY_AIR * T_K);
+}
+// Water-vapour partial pressure (Pa) — the same expression airDensity() uses.
+function vaporPressurePa(temp_C, rh_pct) {
+  return (rh_pct / 100) * 610.78 * Math.exp(17.27 * temp_C / (temp_C + 237.3));
+}
+
+// The atmosphere handed to the solver.
+//
+// With a density altitude entered (e.g. from a Kestrel) the DENSITY comes
+// from the DA, but the air keeps its real temperature and humidity: speed of
+// sound and Sg depend on temperature, not on density alone. The station
+// pressure is back-solved so that airDensity(T, P, RH) reproduces the
+// DA density exactly:
+//     P = ρ_DA · R · (T + 273.15) + 0.378 · e(T, RH)
+// Only if the temperature field is empty does the ISA temperature at the
+// DA stand in (flagged as tempFromIsa). An empty humidity counts as dry
+// air; it changes only the derived pressure, never the density.
+function resolveEnvironment() {
+  const alt = num('env-altitude');
+  const alt_m = Number.isNaN(alt) ? 0 : alt;
+  if (envDaActive()) {
+    const da  = num('env-da');
+    const rho = isaDensityAt(da);
+    const T_entered = num('env-temp');
+    const tempFromIsa = Number.isNaN(T_entered);
+    const temp_C = tempFromIsa ? (288.15 - 0.0065 * da) - 273.15 : T_entered;
+    const rh = numOr('env-humidity', 0);
+    const P_Pa = rho * R_DRY_AIR * (temp_C + 273.15) + 0.3780 * vaporPressurePa(temp_C, rh);
+    return { daOverride: true, da_m: da, alt_m, tempFromIsa, temp_C, P_Pa, rh };
+  }
+  return { daOverride: false, alt_m,
+           temp_C: num('env-temp'),
+           P_Pa: envState.stationP_hPa * 100,
+           rh: num('env-humidity') };
+}
+
+// Validates the environment inputs that are actually in use and marks
+// the bad ones. Altitude is only required when it is needed (QNH).
+function checkEnvironment() {
+  if (envDaActive()) {
+    // Pressure is derived from the DA; temperature and humidity are still
+    // used (an empty temperature falls back to ISA at the DA, see above).
+    markInvalid(['env-pressure', 'env-altitude'], false);
+    return checkInputs(['env-da', 'env-temp', 'env-humidity'], ['env-temp', 'env-humidity']);
+  }
+  markInvalid(['env-da'], false);
+  const r = checkInputs(['env-temp', 'env-pressure', 'env-humidity', 'env-altitude'],
+                        envState.pMode === 'qnh' ? [] : ['env-altitude']);
+  if (!r.problems.length) {
+    const P = envState.stationP_hPa;
+    if (!(P >= 300 && P <= 1100)) {
+      markInvalid(['env-pressure'], true);
+      r.problems.push('Station pressure works out to ' + (Number.isFinite(P) ? P.toFixed(0) + ' hPa' : 'nothing usable'));
+      r.badIds.push('env-pressure');
+    }
+  }
+  return r;
+}
+
+function onEnvInput(id) {
+  if (id === 'env-da' && !envDaActive()) delete envState.meta[id];
+  else envState.meta[id] = { src: id === 'env-da' ? 'kestrel' : 'manual', ts: Date.now() };
+  if (id === 'env-pressure' ||
+      (envState.pMode === 'qnh' && (id === 'env-temp' || id === 'env-altitude'))) {
+    syncStationPressure();
+  }
+  updateEnvDerived();
+  updateSgDisplay();
+  computeEngagement();
+}
+
+// Large ± buttons. An empty field starts from an obvious visible value.
+const ENV_STEP_START = { 'env-temp': 15, 'env-pressure': 1013, 'env-altitude': 0, 'env-humidity': 50, 'env-da': 0 };
+function envStep(id, delta) {
+  const el = envFieldEl(id);
+  if (!el) return;
+  const cur = num(id);
+  let next = Number.isNaN(cur) ? ENV_STEP_START[id] : Math.round((cur + delta) * 10) / 10;
+  const rule = INPUT_RULES[id];
+  if (rule) next = Math.min(rule.max, Math.max(rule.min, next));
+  el.value = String(next);
+  onEnvInput(id);
+}
+// Phone numeric keypads have no minus key.
+function envFlipSign(id) {
+  const el = envFieldEl(id);
+  const cur = num(id);
+  if (!el || Number.isNaN(cur) || cur === 0) return;
+  el.value = String(-cur);
+  onEnvInput(id);
+}
+function clearDensityAltitude() {
+  const el = envFieldEl('env-da');
+  if (el) el.value = '';
+  onEnvInput('env-da');
+}
+
+function fmtAge(ts) {
+  const s = Math.max(0, (Date.now() - ts) / 1000);
+  if (s < 60)    return 'just now';
+  if (s < 3600)  return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  return Math.floor(s / 86400) + ' d ago';
+}
+
+// Source + age next to every value, switch state, collapsed summaries.
+function renderEnvMeta() {
+  const da = envDaActive();
+  for (const id of ['env-temp', 'env-pressure', 'env-altitude', 'env-humidity']) {
+    const lbl = document.getElementById(id + '-src');
+    const m = envState.meta[id];
+    // A density altitude replaces only the pressure. Temperature is replaced
+    // only when its field is empty.
+    const overridden = da && (id === 'env-pressure' ||
+                              (id === 'env-temp' && String(val('env-temp')).trim() === ''));
+    if (lbl) {
+      lbl.classList.remove('weather', 'stale');
+      if (overridden) lbl.textContent = (id === 'env-temp') ? 'Temp from ISA' : 'From DA';
+      else if (m && m.src === 'weather') {
+        lbl.textContent = 'Weather · ' + fmtAge(m.ts);
+        lbl.classList.add(Date.now() - m.ts > ENV_STALE_MS ? 'stale' : 'weather');
+      }
+      else if (m && m.src === 'icao') lbl.textContent = 'ICAO standard';
+      else lbl.textContent = 'Manual';
+    }
+    const wrap = document.getElementById(id + '-wrap');
+    if (wrap) wrap.classList.toggle('overridden', overridden);
+  }
+  document.querySelectorAll('.p-mode-btn').forEach(b => {
+    const on = b.dataset.pmode === envState.pMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  const pLbl = document.getElementById('env-pressure-label');
+  if (pLbl) pLbl.textContent = (envState.pMode === 'qnh') ? 'QNH / SEA-LEVEL (hPa)' : 'STATION PRESSURE (hPa)';
+  const hint = document.getElementById('env-pressure-hint');
+  if (hint) {
+    const P = envState.stationP_hPa;
+    hint.textContent = (envState.pMode === 'qnh' && Number.isFinite(P))
+      ? '= ' + P.toFixed(1) + ' hPa station at ' + val('env-altitude') + ' m, ' + val('env-temp') + ' °C'
+      : (envState.pMode === 'qnh' ? 'Needs altitude and temperature' : 'Absolute pressure where you stand (what a Kestrel shows)');
+  }
+  const rhSum = document.getElementById('env-humidity-sum');
+  if (rhSum) rhSum.textContent = String(val('env-humidity')).trim() === '' ? '—' : val('env-humidity') + ' %';
+  const daSum = document.getElementById('env-da-sum');
+  if (daSum) daSum.textContent = da ? val('env-da') + ' m · ACTIVE' + (String(val('env-temp')).trim() === '' ? ' · temp from ISA' : '') : 'OFF';
+  const daNote = document.getElementById('env-da-note');
+  if (daNote) daNote.style.display = da ? '' : 'none';
+}
+
+function saveEnvState() {
+  const fields = {};
+  for (const id of ENV_FIELDS) fields[id] = String(val(id));
+  try {
+    localStorage.setItem(ENV_KEY, JSON.stringify({
+      v: 2, fields,
+      pMode: envState.pMode,
+      stationP_hPa: Number.isFinite(envState.stationP_hPa) ? envState.stationP_hPa : null,
+      meta: envState.meta,
+      lastFetch: envState.lastFetch
+    }));
+  } catch (e) { /* storage full / private mode — values stay in the form */ }
+}
+
+function loadEnvState() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(ENV_KEY) || 'null'); } catch (e) { d = null; }
+  const put = (id, v) => { const el = envFieldEl(id); if (el && v !== undefined && v !== null) el.value = v; };
+
+  if (d && d.v === 2 && d.fields) {
+    for (const id of ENV_FIELDS) put(id, d.fields[id]);
+    envState.pMode = (d.pMode === 'qnh') ? 'qnh' : 'station';
+    envState.meta = (d.meta && typeof d.meta === 'object') ? d.meta : {};
+    envState.lastFetch = d.lastFetch || null;
+    if (typeof d.stationP_hPa === 'number') envState.stationP_hPa = d.stationP_hPa;
+    else syncStationPressure();
+  } else if (d && typeof d === 'object') {
+    // Legacy layout: flat { fieldId: value }. Under the old AUTO source the
+    // pressure field held a sea-level value; convert it ONCE, here, and
+    // from now on the stored number is station pressure.
+    for (const id of ['env-temp', 'env-pressure', 'env-humidity', 'env-altitude']) put(id, d[id]);
+    const wasSeaLevel = localStorage.getItem('impact_env_source') === 'gps';
+    envState.pMode = 'station';
+    const typed = num('env-pressure');
+    if (wasSeaLevel) {
+      const st = qnhToStation(typed * 100, numOr('env-altitude', 0), numOr('env-temp', 15)) / 100;
+      envState.stationP_hPa = st;
+      if (Number.isFinite(st)) put('env-pressure', st.toFixed(1));
+    } else {
+      envState.stationP_hPa = typed;
+    }
+    for (const id of ['env-temp', 'env-pressure', 'env-humidity', 'env-altitude']) envState.meta[id] = { src: 'manual', ts: Date.now() };
+  } else {
+    // First run: the form's defaults are the ICAO standard atmosphere.
+    envState.stationP_hPa = num('env-pressure');
+    for (const id of ['env-temp', 'env-pressure', 'env-humidity', 'env-altitude']) envState.meta[id] = { src: 'icao', ts: Date.now() };
+  }
+  try { localStorage.removeItem('impact_env_source'); } catch (e) {}
 }
 
 function updateEnvDerived() {
-  const T_C = parseFloat(val('env-temp'))     || 15;
-  const rh  = parseFloat(val('env-humidity')) || 0;
-  const alt = parseFloat(val('env-altitude')) || 0;
-  const P_station_Pa = resolveStationPressurePa();
+  checkEnvironment();
+  const env = resolveEnvironment();
+  const rho = airDensity(env.temp_C, env.P_Pa, env.rh);
+  const ok  = Number.isFinite(rho) && rho > 0;
 
-  const rho = airDensity(T_C, P_station_Pa, rh);
-  const vs  = speedOfSound(T_C);
-  const da  = densityAltitude(rho);
-
-  // --- Air density render policy (per UI spec) ---
-  //  • NaN / ≤ 0 .............. RED  ("INVALID")  → catastrophic only
-  //  • exact ICAO SL match ... GREEN ("✓ ICAO")  → tight tolerance
-  //  • anything else ......... NEUTRAL, no tag   → honest reading
+  // Air density render policy:
+  //  • not computable ......... RED  ("INVALID")
+  //  • exact ICAO SL match .... GREEN ("✓ ICAO")
+  //  • anything else .......... neutral
   const rhoEl = document.getElementById('env-rho');
   if (rhoEl) {
     rhoEl.classList.remove('env-rho-ok', 'env-rho-bad');
-    if (!isFinite(rho) || rho <= 0) {
+    if (!ok) {
       rhoEl.textContent = 'INVALID';
       rhoEl.classList.add('env-rho-bad');
     } else {
       const isICAO = Math.abs(rho - 1.2250) < 0.0005; // ≤ 0.04 %
-      const tag = isICAO
-        ? ' <span class="env-rho-tag ok">\u2713 ICAO</span>'
-        : '';
-      rhoEl.innerHTML = rho.toFixed(4) + ' kg/m\u00B3' + tag;
+      rhoEl.innerHTML = rho.toFixed(4) + ' kg/m³' +
+        (isICAO ? ' <span class="env-rho-tag ok">✓ ICAO</span>' : '');
       if (isICAO) rhoEl.classList.add('env-rho-ok');
     }
   }
-  set('env-vs', vs.toFixed(2) + ' m/s');
-  set('env-da', da.toFixed(0) + ' m');
-  set('env-p-station', (P_station_Pa / 100).toFixed(2) + ' hPa');
+  set('env-vs', ok ? speedOfSound(env.temp_C).toFixed(2) + ' m/s' : '—');
+  set('env-da-out', ok ? densityAltitude(rho).toFixed(0) + ' m' : '—');
+  set('env-p-station', ok ? (env.P_Pa / 100).toFixed(2) + ' hPa' + (env.daOverride ? ' (from DA)' : '') : '\u2014');
 
-  // Label the pressure field so the user always knows which
-  // physical quantity the number represents.
-  const pType = document.getElementById('env-pressure-type');
-  if (pType) pType.textContent = (getEnvSource() === 'gps') ? 'QNH (SL)' : 'QFE STATION';
-
-  // Persist raw field values (NOT derived — one source of truth).
-  const fields = ['env-temp','env-pressure','env-humidity','env-altitude'];
-  const d = {}; for (const f of fields) d[f] = val(f);
-  localStorage.setItem('impact_env', JSON.stringify(d));
-}
-
-// ---- Source toggle & ICAO reset -----------------------------------
-function setEnvSource(src) {
-  if (src !== 'manual' && src !== 'gps') src = 'manual';
-  localStorage.setItem(ENV_SOURCE_KEY, src);
-
-  // Toggle button visual state
-  document.querySelectorAll('.env-src-btn').forEach(b => {
-    const on = b.dataset.src === src;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-
-  // GPS mode: fields become read-only, refresh button visible,
-  // ICAO link hidden (it's a manual-mode affordance).
-  const gps = (src === 'gps');
-  ['env-temp','env-pressure','env-humidity','env-altitude'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.readOnly = gps;
-  });
-  const refresh = document.getElementById('env-gps-refresh');
-  if (refresh) refresh.style.display = gps ? '' : 'none';
-  const icaoLink = document.getElementById('env-icao-link');
-  if (icaoLink) icaoLink.style.display = gps ? 'none' : '';
-
-  // Re-derive: interpretation of pressure field depends on source.
-  updateEnvDerived();
-  if (typeof computeEngagement === 'function') computeEngagement();
+  renderEnvMeta();
+  saveEnvState();
 }
 
 function applyStandardICAO() {
-  // Force MANUAL source — ICAO standard is a clean user-entered baseline.
-  localStorage.setItem(ENV_SOURCE_KEY, 'manual');
-  document.getElementById('env-temp').value     = '15';
-  document.getElementById('env-pressure').value = '1013.25';
-  document.getElementById('env-humidity').value = '0';
-  document.getElementById('env-altitude').value = '0';
-  setEnvSource('manual'); // also calls updateEnvDerived + computeEngagement
-  const st = document.getElementById('env-status');
-  if (st) { st.textContent = 'ICAO STANDARD APPLIED'; setTimeout(() => st.textContent = '', 2500); }
+  const put = (id, v) => { const el = envFieldEl(id); if (el) el.value = v; };
+  put('env-temp', '15'); put('env-pressure', '1013.25'); put('env-humidity', '0');
+  put('env-altitude', '0'); put('env-da', '');
+  envState.pMode = 'station';
+  envState.stationP_hPa = 1013.25;
+  for (const id of ['env-temp', 'env-pressure', 'env-humidity', 'env-altitude']) envState.meta[id] = { src: 'icao', ts: Date.now() };
+  delete envState.meta['env-da'];
+  hideEnvBanner();
+  setEnvStatus('ICAO standard applied');
+  updateEnvDerived();
+  updateSgDisplay();
+  computeEngagement();
 }
 
-function fetchWeather() {
+// ── Inline feedback (never alert()) ───────────────────────────────
+function showEnvBanner(msg) {
+  const b = document.getElementById('env-banner');
+  if (!b) return;
+  b.textContent = msg;
+  b.style.display = '';
+}
+function hideEnvBanner() {
+  const b = document.getElementById('env-banner');
+  if (b) { b.style.display = 'none'; b.textContent = ''; }
+}
+function setEnvStatus(msg) {
   const st = document.getElementById('env-status');
-  if (!navigator.geolocation) { if(st) st.textContent = 'GPS NOT AVAILABLE'; return; }
-  if (st) st.textContent = 'ACQUIRING TACTICAL GPS...';
-
-  const geoOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
-
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const { latitude:lat, longitude:lon, accuracy } = pos.coords;
-
-    if (accuracy > 1500) {
-      if(st) st.textContent = 'POOR ACCURACY (' + Math.round(accuracy) + 'm). TRY OUTDOORS.';
-      return;
-    }
-
-    if(st) st.textContent = 'GPS ' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ' — FETCHING...';
-
-    try {
-      const cb = new Date().getTime();
-      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,pressure_msl,surface_pressure,relative_humidity_2m&timezone=auto&_=' + cb;
-
-      const res = await fetch(url, { cache: 'no-store' });
-      const d = await res.json();
-      const c = d.current;
-
-      if (c) {
-        document.getElementById('env-temp').value = c.temperature_2m.toFixed(1);
-        // Write the RAW QNH into the pressure field. Source is set to 'gps'
-        // below, so resolveStationPressurePa() will apply qnhToStation()
-        // exactly once when the solver asks for it. The pressure tag
-        // flips to "QNH (SL)" in the UI so the user sees the semantics.
-        const qnh = (typeof c.pressure_msl === 'number') ? c.pressure_msl : c.surface_pressure;
-        document.getElementById('env-pressure').value = qnh.toFixed(1);
-        document.getElementById('env-humidity').value = Math.round(c.relative_humidity_2m);
-
-        // Altitude: use API elevation (DEM-derived, accurate to ~30m).
-        // Open-Meteo returns 'elevation' in the root JSON object.
-        if (typeof d.elevation === 'number' && d.elevation > -500 && d.elevation < 9000) {
-          document.getElementById('env-altitude').value = Math.round(d.elevation);
-        }
-        // If API elevation missing, do NOT overwrite — keep user's existing input.
-
-        // Flip to GPS source → locks fields, shows Refresh, tags field as QNH.
-        setEnvSource('gps'); // triggers updateEnvDerived + computeEngagement
-
-        const P_station_hPa = (resolveStationPressurePa() / 100).toFixed(1);
-        if (st) st.textContent = 'GPS \u2014 ALT ' + Math.round(d.elevation || 0) +
-          'm, QNH ' + qnh.toFixed(1) + ' \u2192 QFE ' + P_station_hPa +
-          ' hPa (\u00B1' + Math.round(accuracy) + 'm)';
-      }
-    } catch(e) {
-      if(st) st.textContent = 'ERR: ' + e.message;
-    }
-  }, err => {
-    if(st) st.textContent = 'GPS ERR: ' + err.message;
-  }, geoOptions);
+  if (st) st.textContent = msg;
+}
+// What the form is still showing after a failed fetch.
+function lastValuesNote() {
+  let latest = 0;
+  for (const id of ['env-temp', 'env-pressure', 'env-humidity', 'env-altitude']) {
+    const m = envState.meta[id];
+    if (m && m.src === 'weather' && m.ts > latest) latest = m.ts;
+  }
+  if (!latest) return 'Your current values are unchanged.';
+  const t = new Date(latest);
+  const hhmm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  return 'Still showing the last weather values from ' + hhmm + ' (' + fmtAge(latest) + ').';
 }
 
 // ================================================================
-//   HYBRID ENVIRONMENTAL SYNC
-//   ----------------------------------------------------------------
-//   Composite atmospheric fetch:
-//     1. Geolocation API           → lat/lon (+ GPS altitude fallback)
-//     2. Open-Meteo                → temperature, humidity, MSLP, DEM elevation
-//     3. Generic Sensor API        → REAL absolute station pressure (QFE)
-//        ↳ if blocked (iOS Safari, file://, no permission policy, etc.)
-//          fall back to: qnhToStation(MSLP, GPS altitude) and alert user
-//
-//   On success, the env-pressure field is populated with TRUE station
-//   pressure (QFE), and the source mode is set to 'manual' so the
-//   existing resolveStationPressurePa() pipeline passes it through
-//   verbatim — no double-conversion. Physics layer is untouched.
+//   GET MY CONDITIONS — GPS → Open-Meteo → fill the form, one tap
+// ----------------------------------------------------------------
+//   Pressure: Open-Meteo `surface_pressure` is the pressure at the
+//   elevation the service used for this point (returned as `elevation`),
+//   not at sea level and not necessarily where the shooter stands. It is
+//   moved to the shooter's altitude with the hypsometric equation and
+//   the reported air temperature. Altitude comes from the GPS fix when
+//   its vertical accuracy is usable, otherwise from that terrain elevation.
 // ================================================================
-let _hybridBaroAlertShown = false;
+let _envBusy = false;
 
-async function syncHybridEnvironment() {
-  const st = document.getElementById('env-status');
-  const setStatus = (msg) => { if (st) st.textContent = msg; };
+async function getMyConditions() {
+  if (_envBusy) return;
+  const btn = document.getElementById('env-get-btn');
+  const idleLabel = 'GET MY CONDITIONS';
+  const busy = (label) => { if (btn) { btn.textContent = label; btn.disabled = true; } };
+  const fail = (why) => { showEnvBanner(why + ' ' + lastValuesNote()); setEnvStatus(''); renderEnvMeta(); };
 
-  if (!navigator.geolocation) { setStatus('GPS NOT AVAILABLE'); return; }
+  if (!navigator.geolocation) { fail('This device has no location service.'); return; }
 
-  setStatus('HYBRID — ACQUIRING GPS...');
-  const geoOptions = { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 };
-
-  let pos;
+  _envBusy = true;
+  busy('LOCATING…');
   try {
-    pos = await new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject, geoOptions);
-    });
-  } catch (err) {
-    setStatus('GPS ERR: ' + (err && err.message ? err.message : err));
-    return;
-  }
-
-  const { latitude:lat, longitude:lon, accuracy, altitude:gpsAlt } = pos.coords;
-
-  if (accuracy > 1500) {
-    setStatus('POOR GPS ACCURACY (' + Math.round(accuracy) + 'm). TRY OUTDOORS.');
-    return;
-  }
-
-  setStatus('HYBRID — GPS ' + lat.toFixed(3) + ', ' + lon.toFixed(3) + ' — FETCHING WX...');
-
-  // --- 2. Open-Meteo: temperature, humidity, MSLP, DEM elevation ---
-  let weather = null;
-  let elevation = null;
-  try {
-    const cb = new Date().getTime();
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat +
-                '&longitude=' + lon +
-                '&current=temperature_2m,pressure_msl,surface_pressure,relative_humidity_2m' +
-                '&timezone=auto&_=' + cb;
-    const res = await fetch(url, { cache: 'no-store' });
-    const d = await res.json();
-    weather = d.current;
-    if (typeof d.elevation === 'number' && d.elevation > -500 && d.elevation < 9000) {
-      elevation = d.elevation;
-    }
-  } catch (e) {
-    setStatus('WX API ERR: ' + e.message);
-    return;
-  }
-
-  if (!weather || typeof weather.temperature_2m !== 'number') {
-    setStatus('WX DATA UNAVAILABLE');
-    return;
-  }
-
-  // --- 3. Generic Sensor API: real station pressure ---
-  let stationPressure_hPa = null;
-  let pressureSource = null;
-  let baroBlocked = false;
-  let baroErrMsg = '';
-
-  try {
-    if (typeof Barometer !== 'undefined') {
-      const reading = await readBarometerOnce(2500);
-      // Sanity: realistic surface pressures live in ~300–1100 hPa.
-      if (reading != null && isFinite(reading) && reading > 300 && reading < 1100) {
-        stationPressure_hPa = reading;
-        pressureSource = 'BARO HW';
-      } else {
-        baroBlocked = true;
-        baroErrMsg = 'No reading';
-      }
-    } else {
-      baroBlocked = true;
-      baroErrMsg = 'Barometer API not present (e.g. iOS Safari)';
-    }
-  } catch (e) {
-    baroBlocked = true;
-    baroErrMsg = (e && e.name ? e.name + ': ' : '') + (e && e.message ? e.message : e);
-  }
-
-  // --- 4. Fallback: derive station pressure from API MSLP + GPS altitude ---
-  if (stationPressure_hPa == null) {
-    const mslp_hPa = (typeof weather.pressure_msl === 'number')
-                       ? weather.pressure_msl
-                       : weather.surface_pressure;
-    if (!(mslp_hPa > 0)) {
-      setStatus('NO PRESSURE DATA AVAILABLE');
+    let pos;
+    try {
+      pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject,
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      });
+    } catch (err) {
+      const code = err && err.code;
+      fail(code === 1 ? 'Location permission is off.' : code === 3 ? 'No GPS fix (timed out).' : 'No GPS fix.');
       return;
     }
-    const alt_m = (elevation != null) ? elevation
-                : (typeof gpsAlt === 'number' && isFinite(gpsAlt)) ? gpsAlt
-                : 0;
-    // qnhToStation() takes Pa, returns Pa. Convert hPa <-> Pa around it.
-    stationPressure_hPa = qnhToStation(mslp_hPa * 100, alt_m) / 100;
-    pressureSource = 'API MSLP @ ' + Math.round(alt_m) + 'm';
-  }
+    const { latitude: lat, longitude: lon, accuracy, altitude: gpsAlt, altitudeAccuracy } = pos.coords;
 
-  // --- 5. Populate UI fields ---
-  document.getElementById('env-temp').value     = weather.temperature_2m.toFixed(1);
-  document.getElementById('env-humidity').value = Math.round(weather.relative_humidity_2m);
-  document.getElementById('env-pressure').value = stationPressure_hPa.toFixed(1);
-  if (elevation != null) {
-    document.getElementById('env-altitude').value = Math.round(elevation);
-  }
-
-  // env-pressure now holds true STATION pressure (QFE) — set MANUAL so the
-  // resolver passes it through verbatim. Triggers updateEnvDerived + recompute.
-  setEnvSource('manual');
-
-  // Decorate the pressure tag so the user can see provenance at a glance.
-  // (Transient — reverts when the user edits a field or toggles source.)
-  const pType = document.getElementById('env-pressure-type');
-  if (pType) {
-    pType.textContent = (pressureSource === 'BARO HW') ? 'QFE BARO' : 'QFE (API+ALT)';
-  }
-
-  // --- 6. Status + alert on barometer fallback (per spec) ---
-  if (baroBlocked) {
-    setStatus('HYBRID — BARO BLOCKED — USED ' + pressureSource +
-              ' — P ' + stationPressure_hPa.toFixed(1) + ' hPa, T ' +
-              weather.temperature_2m.toFixed(1) + '°C, RH ' +
-              Math.round(weather.relative_humidity_2m) + '%');
-    if (!_hybridBaroAlertShown) {
-      _hybridBaroAlertShown = true;
-      try {
-        alert('Hardware barometer access is blocked or unavailable on this device' +
-              (baroErrMsg ? ' (' + baroErrMsg + ').' : '.') +
-              '\n\nFell back to API MSLP corrected for GPS altitude.\n' +
-              'Station pressure: ' + stationPressure_hPa.toFixed(1) + ' hPa.');
-      } catch(_) {}
-    }
-  } else {
-    setStatus('HYBRID OK — BARO ' + stationPressure_hPa.toFixed(1) +
-              ' hPa, T ' + weather.temperature_2m.toFixed(1) + '°C, RH ' +
-              Math.round(weather.relative_humidity_2m) + '% (±' +
-              Math.round(accuracy) + 'm GPS)');
-  }
-}
-
-// Read a single sample from the Generic Sensor API Barometer.
-// Resolves with pressure in hPa, or null on timeout.
-// Rejects on construction / permission / sensor errors so the caller can
-// distinguish "blocked" from "no data".
-function readBarometerOnce(timeoutMs) {
-  return new Promise((resolve, reject) => {
-    let baro;
+    busy('GETTING WEATHER…');
+    let d;
     try {
-      baro = new Barometer({ frequency: 1 });
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 12000);
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(4) +
+                  '&longitude=' + lon.toFixed(4) +
+                  '&current=temperature_2m,relative_humidity_2m,surface_pressure&timezone=auto';
+      const res = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      d = await res.json();
     } catch (e) {
-      reject(e); return;
+      fail('No network — the weather service could not be reached.');
+      return;
     }
-    let done = false;
-    const finish = (fn, arg) => {
-      if (done) return;
-      done = true;
-      try { baro.stop(); } catch(_) {}
-      fn(arg);
-    };
-    const timer = setTimeout(() => finish(resolve, null), timeoutMs);
-    baro.addEventListener('reading', () => {
-      clearTimeout(timer);
-      finish(resolve, baro.pressure); // hPa per W3C Generic Sensor API
-    }, { once: true });
-    baro.addEventListener('error', (ev) => {
-      clearTimeout(timer);
-      finish(reject, (ev && ev.error) || new Error('Barometer error'));
-    });
-    try { baro.start(); }
-    catch (e) { clearTimeout(timer); finish(reject, e); }
-  });
+
+    const c = d && d.current;
+    if (!c || typeof c.temperature_2m !== 'number' || typeof c.surface_pressure !== 'number') {
+      fail('The weather service returned no usable data.');
+      return;
+    }
+
+    const T_C = c.temperature_2m;
+    const gridElev = (typeof d.elevation === 'number' && Number.isFinite(d.elevation)) ? d.elevation : null;
+    const gpsAltOk = typeof gpsAlt === 'number' && Number.isFinite(gpsAlt) &&
+                     typeof altitudeAccuracy === 'number' && altitudeAccuracy > 0 && altitudeAccuracy <= 30;
+    const alt_m = gpsAltOk ? gpsAlt : gridElev;
+
+    // surface_pressure belongs to gridElev → move it to where the shooter is.
+    let P_hPa = c.surface_pressure;
+    if (alt_m !== null && gridElev !== null) {
+      P_hPa = pressureAtHeight(c.surface_pressure * 100, alt_m - gridElev, T_C) / 100;
+    }
+
+    const put = (id, v) => { const el = envFieldEl(id); if (el) el.value = v; };
+    const now = Date.now();
+    const stamp = (id) => { envState.meta[id] = { src: 'weather', ts: now }; };
+
+    put('env-temp', T_C.toFixed(1)); stamp('env-temp');
+    envState.pMode = 'station';
+    envState.stationP_hPa = P_hPa;
+    put('env-pressure', P_hPa.toFixed(1)); stamp('env-pressure');
+    if (typeof c.relative_humidity_2m === 'number') {
+      put('env-humidity', String(Math.round(c.relative_humidity_2m))); stamp('env-humidity');
+    }
+    if (alt_m !== null) { put('env-altitude', String(Math.round(alt_m))); stamp('env-altitude'); }
+
+    // Fresh weather is meant to be used: drop a density-altitude override.
+    const hadDA = envDaActive();
+    if (hadDA) { put('env-da', ''); delete envState.meta['env-da']; }
+
+    envState.lastFetch = { ts: now, altSrc: gpsAltOk ? 'gps' : (gridElev !== null ? 'terrain' : 'none') };
+
+    if (accuracy > 1500) showEnvBanner('Rough location only (±' + Math.round(accuracy) + ' m) — check the altitude.');
+    else hideEnvBanner();
+
+    const t = new Date(now);
+    setEnvStatus('Updated ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') +
+      ' · altitude from ' + (gpsAltOk ? 'GPS (±' + Math.round(altitudeAccuracy) + ' m)'
+                                    : gridElev !== null ? 'terrain model' : 'your entry') +
+      (hadDA ? ' · density-altitude override cleared' : ''));
+
+    updateEnvDerived();
+    updateSgDisplay();
+    computeEngagement();
+  } finally {
+    _envBusy = false;
+    if (btn) { btn.textContent = idleLabel; btn.disabled = false; }
+  }
 }
 
 // ================================================================
@@ -4499,7 +4535,7 @@ function generateQuickWind() {
     const zeroWindOff = clicksToMrad(tp.zeroWindOff || 0, tp.clickUnit);
 
     for (const s of sol) {
-      const effR = s.range * s.cosIncl;
+      const effR = s.range;
 
       // 1. Reconstruct total lateral displacement in meters
       const total_lat_m = Math.tan((s.windage_mrad - zeroWindOff) / 1000) * effR;
@@ -4545,7 +4581,7 @@ function computeMPBR() {
 
   try {
     const params=buildParams();
-    const mp={...params, wind_vx:0, wind_vz:0, wind_lateral_mps:0};
+    const mp={...params, wind_vx:0, wind_vz:0, wind_lateral_mps:0, inclination:0};
 
     // Binary search for optimal zero (max height above LOS = radius)
     let loZ=20, hiZ=600;
@@ -4594,7 +4630,7 @@ function computeMPBR() {
     h+='<div class="rte-row"><span style="color:var(--text-dim)">FAR ZERO</span><span style="color:var(--green-hi)">'+farZero+' m</span></div>';
     h+='<div class="rte-row"><span style="color:var(--text-dim)">MAX RISE</span><span>'+maxH.toFixed(1)+' cm</span></div></div>';
     c.innerHTML=h;
-  } catch(e) { c.innerHTML='<span style="color:var(--red)">'+e.message+'</span>'; }
+  } catch(e) { c.innerHTML='<span style="color:var(--red)">'+describeSolveError(e)+'</span>'; }
 }
 
 // ================================================================
@@ -4619,7 +4655,7 @@ function updateTargetCard() {
   if(!targetBank.length){c.innerHTML='<div style="color:var(--text-dim);font-size:11px;padding:10px 0">No targets. Add above.</div>';return;}
   let params,sol;
   try{params=buildParams();sol=simulatePurePhysics_vFinal(params,targetBank.map(t=>t.range));}
-  catch(e){c.innerHTML='<div style="color:var(--red)">Error.</div>';return;}
+  catch(e){c.innerHTML='<div class="inline-error">'+describeSolveError(e)+'</div>';return;}
   const cu=val('gun-click-unit');
   c.innerHTML='';
   for(let i=0;i<targetBank.length;i++){
@@ -4723,113 +4759,6 @@ function exportDopeImage() {
     URL.revokeObjectURL(url);
     if(status) { status.textContent='EXPORTED'; setTimeout(()=>status.textContent='',3000); }
   }, 'image/png');
-}
-
-// ================================================================
-//   BENCHMARK
-// ================================================================
-function runBenchmark() {
-  const out=document.getElementById('bench-output');
-  const dot=document.getElementById('bench-dot');
-  const dlbl=document.getElementById('bench-dot-label');
-  if(out) out.textContent='RUNNING...';
-
-  // ===== M118LR VALIDATION HARNESS =====
-  // 175gr Sierra MatchKing, G7 BC 0.243, v0 795 m/s, 100 m zero,
-  // ICAO sea-level standard atmosphere, no wind, no Coriolis, no spin drift.
-  // Reproduces the clean JBM input case for drop-table comparison.
-  const BC_imp = 0.243, v0 = 795, scopeH = 0.0508, zeroRange = 100;
-  const weight_gr = 175, diam_in = 0.308;
-  const bulletMass_kg = weight_gr * 0.00006479891;
-  const bulletDiam_m  = diam_in  * 0.0254;
-  // Imperial SD + Form Factor + pre-computed McCoy static drag multipliers
-  const bullet_weight_lbs = weight_gr / 7000;
-  const sectional_density = bullet_weight_lbs / (diam_in * diam_in);
-  const form_factor       = sectional_density / BC_imp;
-  const bullet_area_m2    = Math.PI * bulletDiam_m * bulletDiam_m * 0.25;
-  const drag_k_static     = 0.5 * form_factor * bullet_area_m2 / bulletMass_kg;
-  // McCoy p.209 static pre-factor: A_drag = MCCOY_STATIC · ρ · Cd_G7
-  const MCCOY_STATIC    = (Math.PI * bulletDiam_m * bulletDiam_m * form_factor) / (8 * bulletMass_kg);
-  const MCCOY_BC_FACTOR = MCCOY_STATIC * BC_imp;
-  const rho = airDensity(15, 101325, 0), vs = speedOfSound(15);
-  const params = {
-    BC_G7: BC_imp, rho, vs, v0, g: 9.80665, zeroRange, scopeH,
-    wind_vx: 0, wind_vz: 0, wind_lateral_mps: 0, dragTable: G7_CD,
-    sg: 1.5, spinDir: 1,
-    bulletMass_kg, bulletDiam_m,
-    sectional_density, form_factor, bullet_area_m2, bullet_weight_lbs,
-    drag_k_static,
-    MCCOY_STATIC, MCCOY_BC_FACTOR,
-    lat_deg: 32, clickUnit: '0.1mrad', zeroElevOff: 0, zeroWindOff: 0
-  };
-
-  const theta0=findZeroAngle(params);
-  const testR=[100,200,300,400,500,600,700,800,900,1000,1100,1200];
-  const traj=simulate(theta0,0,params,testR);
-  // M118LR JBM reference values (ICAO sea-level, 15°C, 1013.25 hPa, 0%RH,
-  // G7 BC 0.243, 175gr .308 SMK, v0 795 m/s, 100 m zero, 5.08 cm scope height).
-  // Populate with JBM output for this exact profile to enable automatic
-  // pass/fail. Leave empty ({}) to just print the computed drop table.
-  const refs={};
-  const TOL=0.10;  // ±0.1 MIL tolerance per professional-solver comparison
-
-  let log='IMPACT — M118LR VALIDATION HARNESS (JBM drop comparison)\n'+'\u2500'.repeat(62)+'\n';
-  log+='175gr SMK \u00B7 G7 BC=0.243 \u00B7 v\u2080=795 m/s \u00B7 Zero=100m \u00B7 Scope=5.08cm\n';
-  log+='ICAO sea-level: \u03C1='+rho.toFixed(4)+' kg/m\u00B3 \u00B7 vs='+vs.toFixed(2)+' m/s\n';
-  log+='No wind / no Coriolis / no spin drift (clean drop only)\n';
-  log+='Zero angle: '+(theta0*1000).toFixed(4)+' mrad\n'+'\u2500'.repeat(62)+'\n';
-  log+='  RANGE   DROP(MIL)   JBM       ERROR     STATUS    VEL    MACH\n'+'\u2500'.repeat(62)+'\n';
-
-  let allPass=true;
-  for(const r of testR){
-    const st=traj[r];
-    if(!st){log+='  '+String(r).padEnd(6)+'  NO DATA\n';allPass=false;continue;}
-    const mrad=(scopeH*(1-r/zeroRange)-st.y)/r*1000;
-    const vel=Math.sqrt(st.vx*st.vx+st.vy*st.vy+st.vz*st.vz);
-    const mach=vel/vs;
-    const ref=refs[r];
-    if(ref!==undefined) {
-      const err=mrad-ref, pass=Math.abs(err)<=TOL;
-      if(!pass) allPass=false;
-      log+='  '+String(r).padEnd(6)+'  '+mrad.toFixed(4).padEnd(10)+'  '+String(ref).padEnd(8)+'  '+
-        ((err>=0?'+':'')+err.toFixed(4)).padEnd(10)+'  '+(pass?'PASS':'FAIL')+
-        '    '+vel.toFixed(0)+'   '+mach.toFixed(3)+'\n';
-    } else {
-      // Extended ranges (800-1000m) — no ref, just report computed values
-      log+='  '+String(r).padEnd(6)+'  '+mrad.toFixed(4).padEnd(10)+'  (ext)     —           INFO'+
-        '    '+vel.toFixed(0)+'   '+mach.toFixed(3)+'\n';
-    }
-  }
-  log+='\u2500'.repeat(62)+'\n'+(allPass?'  ALL 7 BENCHMARKS PASSED':'  VALIDATION FAILED');
-
-  // Append user's LIVE atmosphere comparison.
-  // Pressure resolution goes through the SAME single helper the solver
-  // uses — guarantees the benchmark reflects whatever the user sees,
-  // with no local re-derivation drift.
-  try {
-    const _liveT=parseFloat(val('env-temp'))||15;
-    const _liveP=resolveStationPressurePa();
-    const liveRho=airDensity(_liveT,_liveP,parseFloat(val('env-humidity'))||0);
-    const liveVs=speedOfSound(_liveT);
-    const rhoRatio=(liveRho/1.2250*100).toFixed(1);
-    log+='\n'+'\u2500'.repeat(62)+'\n';
-    log+='  LIVE ATMOSPHERE vs ICAO STANDARD:\n';
-    log+='    ICAO:  \u03C1=1.2250 kg/m\u00B3  vs=340.29 m/s  (15\u00B0C, 1013.25hPa)\n';
-    log+='    LIVE:  \u03C1='+liveRho.toFixed(4)+' kg/m\u00B3  vs='+liveVs.toFixed(2)+' m/s  ('+
-      (parseFloat(val('env-temp'))||15)+'\u00B0C, '+(parseFloat(val('env-pressure'))||1013.25)+'hPa)\n';
-    log+='    Density ratio: '+rhoRatio+'% of ICAO standard\n';
-    if(parseFloat(rhoRatio)<97) log+='    \u26A0 LOW DENSITY: drag reduced → bullet flies FLATTER than ICAO refs\n';
-    if(parseFloat(rhoRatio)>103) log+='    \u26A0 HIGH DENSITY: drag increased → bullet drops MORE than ICAO refs\n';
-  } catch(e) {}
-  log+='\u2500'.repeat(62);
-
-  if(out) out.innerHTML=log.replace(/PASS/g,'<span class="pass">PASS</span>')
-    .replace(/FAIL/g,'<span class="fail">FAIL</span>')
-    .replace(/ALL 7 BENCHMARKS PASSED/,'<span class="pass">ALL 7 BENCHMARKS PASSED \u2713</span>')
-    .replace(/LOW DENSITY/g,'<span class="fail">LOW DENSITY</span>')
-    .replace(/HIGH DENSITY/g,'<span class="fail">HIGH DENSITY</span>');
-  if(dot) dot.className='bench-dot '+(allPass?'pass':'fail');
-  if(dlbl){dlbl.textContent=allPass?'ENGINE OK':'CHECK';dlbl.style.color=allPass?'var(--pass)':'var(--fail)';}
 }
 
 // ================================================================
@@ -5009,8 +4938,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   initWeaponLibrary();
   renderWeaponList();
 
-  try{const e=JSON.parse(localStorage.getItem('impact_env')||'{}');
-    for(const[k,v]of Object.entries(e)){const el=document.getElementById(k);if(el)el.value=v;}}catch(e){}
+  loadEnvState();
 
   const su=localStorage.getItem('impact_global_units');
   if(su){globalUnits=su;const sel=document.getElementById('set-units');if(sel)sel.value=su;setGlobalUnits(su);}
@@ -5037,10 +4965,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 
   updateWindArrow();
-  // Restore saved environment source (manual | gps) BEFORE deriving —
-  // setEnvSource() internally calls updateEnvDerived() with the correct
-  // pressure-field semantics (QFE vs QNH) and applies the field lock.
-  setEnvSource(getEnvSource());
+  updateEnvDerived();
 
   const watchIds=['gun-v0','gun-bc','gun-drag','gun-zero','gun-scope-h','gun-length',
     'gun-spin-dir','gun-click-unit','gun-weight','gun-diam','gun-twist',
@@ -5051,10 +4976,12 @@ document.addEventListener('DOMContentLoaded', ()=>{
     if(el){el.addEventListener('change',()=>{updateSgDisplay();computeEngagement();});
            el.addEventListener('input',()=>{updateSgDisplay();computeEngagement();});}
   }
-  ['env-temp','env-pressure','env-humidity','env-altitude'].forEach(id=>{
+  ENV_FIELDS.forEach(id=>{
     const el=document.getElementById(id);
-    if(el) el.addEventListener('input',()=>{updateEnvDerived();computeEngagement();});
+    if(el) el.addEventListener('input',()=>onEnvInput(id));
   });
+  // Keep the "Weather · 2 min ago" labels current.
+  setInterval(renderEnvMeta, 30000);
 
   updateSgDisplay();
 
@@ -5064,7 +4991,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   // Apply profile locking after initial weapon load
   applyProfileLocks();
 
-  setTimeout(()=>{runBenchmark();computeEngagement();},100);
+  setTimeout(computeEngagement,100);
 
   // Register ServiceWorker for offline PWA — force update on every load
   if ('serviceWorker' in navigator) {
